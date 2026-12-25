@@ -9,6 +9,8 @@
         font-weight: var(--hv-type-body-weight);
         line-height: var(--hv-type-body-line);
         -webkit-tap-highlight-color: transparent;
+        /* Quick taps do not zoom the page. Pinching still does. */
+        touch-action: manipulation;
         text-align: start;
     }
     :where(.hv-root[data-mode='dark']) {

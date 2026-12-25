@@ -62,6 +62,12 @@
         outline: none;
         appearance: none;
     }
+    /* iPhones zoom in on fields with smaller text, also when held sideways. */
+    @media (pointer: coarse) {
+        .hv-input {
+            font-size: max(16px, var(--hv-type-body-size));
+        }
+    }
     .hv-input::placeholder {
         color: var(--hv-field-placeholder);
         opacity: 1;

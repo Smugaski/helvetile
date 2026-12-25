@@ -222,6 +222,23 @@ test.describe('keyboard and mouse', () => {
 test.describe('phone', () => {
     test.use({ viewport: { width: 400, height: 760 }, hasTouch: true, isMobile: true });
 
+    // Real zooming needs an iPhone. These are the two things that set it off there.
+    test('taps do not zoom the page, upright or sideways', async ({ page }) => {
+        for (const width of [400, 860]) {
+            await page.setViewportSize({ width, height: 420 });
+            await open(page, 'DialogAutoFocus');
+            await page.getByRole('button', { name: 'open' }).tap();
+            const field = page.getByRole('textbox', { name: 'Name' });
+            await expect(field).toBeFocused();
+            const size = await field.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+            expect(size, `text size at ${width}`).toBeGreaterThanOrEqual(16);
+            const roots = await page
+                .locator('.hv-root')
+                .evaluateAll((all) => all.map((el) => getComputedStyle(el).touchAction));
+            expect(new Set(roots)).toEqual(new Set(['manipulation']));
+        }
+    });
+
     test('a short list is chosen from by touch', async ({ page }) => {
         await open(page, 'Select');
         await page.getByRole('combobox').tap();
