@@ -18,6 +18,7 @@ import {
     useIsoLayoutEffect,
     useMergedRef,
     type BaseProps,
+    observeSize,
 } from '../internal/util.js';
 import { Modal } from '../overlays/base.js';
 import { Menu, MenuItem } from '../overlays/Menu.js';
@@ -224,9 +225,7 @@ export const ToolBar = forwardRef<HTMLDivElement, ToolBarProps>(function ToolBar
             setFit(Math.max(0, count));
         };
         update();
-        const observer = new ResizeObserver(update);
-        observer.observe(own.current!);
-        return () => observer.disconnect();
+        return observeSize(own.current, update);
     }, [commands]);
     const face = (command: Command) => (
         <>

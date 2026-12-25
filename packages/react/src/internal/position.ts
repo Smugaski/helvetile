@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type RefObject } from 'react';
-import { clamp, isRtl, useIsoLayoutEffect } from './util.js';
+import { clamp, isRtl, observeSize, useIsoLayoutEffect } from './util.js';
 
 /** A side of the anchor. */
 export type Side = 'top' | 'bottom' | 'left' | 'right';
@@ -131,12 +131,11 @@ export function usePosition(
             );
         };
         update();
-        const observer = new ResizeObserver(update);
-        if (boxRef.current) observer.observe(boxRef.current);
+        const unobserve = observeSize(boxRef.current, update);
         window.addEventListener('scroll', update, { capture: true, passive: true });
         window.addEventListener('resize', update);
         return () => {
-            observer.disconnect();
+            unobserve();
             window.removeEventListener('scroll', update, true);
             window.removeEventListener('resize', update);
         };

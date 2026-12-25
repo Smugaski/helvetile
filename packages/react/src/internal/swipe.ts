@@ -76,7 +76,7 @@ export function useSwipe({ axis, onMove, onEnd, onCancel, disabled }: SwipeOptio
                 if (along < THRESHOLD) return;
                 d.active = true;
                 try {
-                    e.currentTarget.setPointerCapture(e.pointerId);
+                    e.currentTarget.setPointerCapture?.(e.pointerId);
                 } catch {
                     /* pointer already gone */
                 }

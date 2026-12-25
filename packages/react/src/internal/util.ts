@@ -137,3 +137,17 @@ export function useFormReset(ref: { current: Element | null }, reset: () => void
         return () => form.removeEventListener('reset', handler);
     }, [ref, run]);
 }
+
+/**
+ * Watches an element's size. Without `ResizeObserver`, as in jsdom, it does nothing.
+ *
+ * @param el - Element to watch.
+ * @param changed - Called when the size changes.
+ * @returns Stops watching.
+ */
+export function observeSize(el: Element | null, changed: () => void): () => void {
+    if (!el || typeof ResizeObserver === 'undefined') return () => {};
+    const observer = new ResizeObserver(changed);
+    observer.observe(el);
+    return () => observer.disconnect();
+}

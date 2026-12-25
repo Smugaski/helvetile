@@ -40,7 +40,7 @@ export function Listbox(props: ListboxProps) {
     const own = useRef<HTMLUListElement>(null);
     const ref = useMergedRef(own, props.listRef as never);
     useIsoLayoutEffect(() => {
-        own.current?.children[active]?.scrollIntoView({ block: 'nearest' });
+        own.current?.children[active]?.scrollIntoView?.({ block: 'nearest' });
     }, [active]);
     return (
         <ul

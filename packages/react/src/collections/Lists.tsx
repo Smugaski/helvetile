@@ -24,6 +24,7 @@ import {
     useMergedRef,
     type BaseProps,
     isRtl,
+    observeSize,
 } from '../internal/util.js';
 import { chain, tiltHandlers } from '../motion/tilt-effect.js';
 import { Modal } from '../overlays/base.js';
@@ -205,11 +206,10 @@ export const ListView = forwardRef(function ListView(
                 return same ? old : next;
             });
         update();
-        const observer = new ResizeObserver(update);
-        observer.observe(el);
+        const unobserve = observeSize(el, update);
         el.addEventListener('scroll', update, { passive: true });
         return () => {
-            observer.disconnect();
+            unobserve();
             el.removeEventListener('scroll', update);
         };
     }, []);
@@ -231,7 +231,7 @@ export const ListView = forwardRef(function ListView(
     const reveal = (index: number) => {
         const el = own.current!;
         if (!itemHeight) {
-            document.getElementById(`${id}-${index}`)?.scrollIntoView({ block: 'nearest' });
+            document.getElementById(`${id}-${index}`)?.scrollIntoView?.({ block: 'nearest' });
             return;
         }
         const top = Math.floor(index / columns) * itemHeight;
@@ -469,7 +469,7 @@ export const LongListSelector = forwardRef(function LongListSelector(
         requestAnimationFrame(() => {
             const header = document.getElementById(headerId(group));
             // The header sticks to the top, so it may already count as in view. Its group does not.
-            header?.parentElement?.scrollIntoView({ block: 'start' });
+            header?.parentElement?.scrollIntoView?.({ block: 'start' });
             header?.querySelector('button')?.focus({ preventScroll: true });
         });
     };
