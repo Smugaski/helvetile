@@ -1,0 +1,369 @@
+@layer hv.components {
+    .hv-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .hv-list-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        inline-size: 100%;
+        min-block-size: 56px;
+        padding: 8px 12px;
+        background: none;
+        border: 0;
+        color: inherit;
+        text-align: start;
+        text-decoration: none;
+    }
+    :is(a, button).hv-list-item {
+        cursor: pointer;
+    }
+    :is(a, button).hv-list-item:hover {
+        background: var(--hv-hover);
+    }
+    :is(a, button).hv-list-item:active {
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+    }
+    .hv-list-item:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+    .hv-list-item:focus-visible {
+        outline-offset: -2px;
+    }
+    .hv-list-start,
+    .hv-list-end {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+    }
+    .hv-list-text {
+        flex: 1;
+        min-inline-size: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .hv-list-title {
+        overflow-wrap: anywhere;
+    }
+    .hv-list-description {
+        font-size: var(--hv-type-caption-size);
+        color: var(--hv-subtle);
+        overflow-wrap: anywhere;
+    }
+    :is(a, button).hv-list-item:active .hv-list-description {
+        color: inherit;
+    }
+    .hv-list-item[data-platform='phone'] {
+        padding-inline: 0;
+        min-block-size: 64px;
+    }
+    .hv-list-item[data-platform='phone']:is(:hover, :active) {
+        background: none;
+        color: inherit;
+    }
+    .hv-list-item[data-platform='phone'] .hv-list-title {
+        font-size: var(--hv-type-title-size);
+        font-weight: 350;
+        line-height: 1.2;
+    }
+
+    .hv-list-view {
+        overflow: auto;
+        position: relative;
+    }
+    .hv-list-view:focus-visible {
+        outline-offset: -2px;
+    }
+    .hv-list-cell {
+        position: relative;
+        border: 2px solid transparent;
+        padding: 6px 10px;
+    }
+    .hv-list-cell[data-interactive] {
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .hv-list-cell[data-interactive]:hover {
+        background: var(--hv-hover);
+    }
+    .hv-list-cell[data-active] {
+        outline: 2px solid var(--hv-foreground);
+        outline-offset: -2px;
+    }
+    .hv-list-cell[aria-selected='true'] {
+        background: color-mix(in srgb, var(--hv-accent) 22%, transparent);
+        border-color: var(--hv-accent-text);
+    }
+    .hv-list-mark {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        display: inline-flex;
+        padding: 3px 3px 5px 5px;
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+        clip-path: polygon(0 0, 100% 0, 100% 100%);
+        inline-size: 34px;
+        block-size: 34px;
+        justify-content: flex-end;
+    }
+    [dir='rtl'] .hv-list-mark {
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+    .hv-list-empty {
+        padding: 24px;
+        color: var(--hv-subtle);
+    }
+
+    .hv-long-list {
+        overflow: auto;
+    }
+    .hv-long-list ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .hv-long-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        margin: 0;
+        padding-block: 8px;
+        background: var(--hv-background);
+    }
+    .hv-long-header button {
+        display: flex;
+        align-items: flex-end;
+        inline-size: 48px;
+        block-size: 48px;
+        padding: 4px 8px;
+        background: var(--hv-background);
+        border: 2px solid var(--hv-accent-text);
+        color: var(--hv-accent-text);
+        font-size: var(--hv-type-title-size);
+        font-weight: 400;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .hv-long-header button:hover {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-long-item {
+        display: block;
+        inline-size: 100%;
+        min-block-size: 40px;
+        padding: 8px 10px;
+        text-align: start;
+        background: none;
+        border: 0;
+    }
+    button.hv-long-item {
+        cursor: pointer;
+    }
+    button.hv-long-item:hover {
+        background: var(--hv-hover);
+    }
+    button.hv-long-item:focus-visible {
+        outline-offset: -2px;
+    }
+    .hv-long-list[data-platform='phone'] .hv-long-item {
+        min-block-size: 52px;
+        padding-inline: 0;
+        font-size: var(--hv-type-title-size);
+        font-weight: 300;
+    }
+    .hv-jump-scrim {
+        align-items: center;
+        justify-content: center;
+        overflow: auto;
+    }
+    .hv-scrim[data-open].hv-jump-scrim {
+        background: rgba(0, 0, 0, 0.85);
+    }
+    .hv-jump-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 72px);
+        justify-content: center;
+        gap: 8px;
+        inline-size: min(100%, 420px);
+        margin: auto;
+        padding: 24px 12px;
+    }
+    .hv-jump-tile {
+        display: flex;
+        align-items: flex-end;
+        inline-size: 72px;
+        block-size: 72px;
+        padding: 6px 10px;
+        border: 0;
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+        font-size: 28px;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .hv-jump-tile:hover {
+        background: var(--hv-accent-hover);
+    }
+    .hv-jump-tile:disabled {
+        background: #333;
+        color: #8c8c8c;
+        cursor: default;
+    }
+    .hv-jump-tile:focus-visible {
+        outline-color: #fff;
+    }
+
+    .hv-zoom {
+        position: relative;
+        overflow: hidden;
+    }
+    .hv-zoom-view {
+        block-size: 100%;
+        overflow: auto;
+        animation: hv-zoom-in calc(330ms * var(--hv-motion)) var(--hv-curve);
+    }
+    .hv-zoom[data-out] .hv-zoom-view {
+        animation-name: hv-zoom-out;
+    }
+    @keyframes hv-zoom-in {
+        from {
+            opacity: 0;
+            scale: 0.65;
+        }
+    }
+    @keyframes hv-zoom-out {
+        from {
+            opacity: 0;
+            scale: 1.5;
+        }
+    }
+    .hv-zoom-button {
+        position: absolute;
+        inset-block-end: 4px;
+        inset-inline-end: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 28px;
+        block-size: 28px;
+        padding: 0;
+        background: var(--hv-chrome);
+        border: 2px solid var(--hv-border);
+        cursor: pointer;
+    }
+    .hv-zoom-button:hover {
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+    }
+    .hv-zoom[data-platform='phone'] .hv-zoom-button {
+        inline-size: 44px;
+        block-size: 44px;
+    }
+
+    .hv-flip {
+        position: relative;
+        block-size: 300px;
+    }
+    .hv-flip-window {
+        block-size: 100%;
+        overflow: hidden;
+    }
+    .hv-flip-strip {
+        --hv-drag: 0px;
+        --hv-sign: -1;
+        display: flex;
+        block-size: 100%;
+        transform: translateX(calc(var(--hv-index) * 100% * var(--hv-sign) + var(--hv-drag)));
+        transition: transform calc(550ms * var(--hv-motion)) var(--hv-curve);
+    }
+    [dir='rtl'] .hv-flip-strip {
+        --hv-sign: 1;
+    }
+    .hv-flip-strip[data-moving] {
+        transition: none;
+    }
+    .hv-flip-slide {
+        flex: 0 0 100%;
+        min-inline-size: 0;
+        overflow: hidden;
+        position: relative;
+    }
+    .hv-flip-slide > img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        display: block;
+        -webkit-user-drag: none;
+    }
+    .hv-flip-arrow {
+        position: absolute;
+        inset-block-start: calc(50% - 32px);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 40px;
+        block-size: 64px;
+        padding: 0;
+        border: 0;
+        background: rgba(0, 0, 0, 0.65);
+        color: #fff;
+        cursor: pointer;
+    }
+    .hv-flip-arrow[data-direction='previous'] {
+        inset-inline-start: 0;
+    }
+    .hv-flip-arrow[data-direction='next'] {
+        inset-inline-end: 0;
+    }
+    .hv-flip-arrow:hover {
+        background: #000;
+    }
+    .hv-flip-arrow:active {
+        background: #fff;
+        color: #000;
+    }
+    .hv-flip-arrow:disabled {
+        visibility: hidden;
+    }
+    .hv-flip-arrow:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: -4px;
+    }
+    .hv-flip-dots {
+        position: absolute;
+        inset-block-end: 10px;
+        inset-inline: 0;
+        margin-inline: auto;
+        inline-size: fit-content;
+        display: flex;
+        gap: 8px;
+        padding: 5px 8px;
+        background: rgba(0, 0, 0, 0.55);
+    }
+    .hv-flip-dots i {
+        inline-size: 7px;
+        block-size: 7px;
+        border: 1px solid #fff;
+    }
+    .hv-flip-dots i[data-current] {
+        background: #fff;
+    }
+    @media (forced-colors: active) {
+        .hv-list-cell[aria-selected='true'] {
+            border-color: Highlight;
+        }
+        .hv-jump-tile {
+            border: 1px solid;
+        }
+        .hv-flip-dots i[data-current] {
+            background: Highlight;
+        }
+    }
+}

@@ -1,0 +1,450 @@
+@layer hv.components {
+    .hv-table {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-inline-size: 0;
+    }
+    .hv-table-scroll {
+        overflow: auto;
+        min-block-size: 0;
+    }
+    .hv-table-scroll:focus-visible {
+        outline: 2px solid var(--hv-foreground);
+        outline-offset: -2px;
+    }
+    .hv-table table {
+        border-collapse: collapse;
+        inline-size: 100%;
+        text-align: start;
+    }
+    .hv-table-caption {
+        text-align: start;
+        font-size: var(--hv-type-title-size);
+        font-weight: var(--hv-type-title-weight);
+        padding-block-end: 10px;
+    }
+    .hv-table :is(th, td) {
+        padding: 9px 12px;
+        text-align: start;
+        font-weight: inherit;
+        vertical-align: middle;
+    }
+    .hv-table [data-align='end'] {
+        text-align: end;
+    }
+    .hv-table [data-align='center'] {
+        text-align: center;
+    }
+    .hv-table thead :is(th, td) {
+        color: var(--hv-subtle);
+        font-size: var(--hv-type-caption-size);
+        border-block-end: 2px solid var(--hv-border);
+        white-space: nowrap;
+    }
+    .hv-table[data-sticky] thead :is(th, td) {
+        position: sticky;
+        inset-block-start: 0;
+        background: var(--hv-background);
+        z-index: 1;
+    }
+    .hv-table thead th:has(> button) {
+        padding: 0;
+    }
+    .hv-table-sort {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        inline-size: 100%;
+        padding: 9px 12px;
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+    .hv-table [data-align='end'] > .hv-table-sort {
+        flex-direction: row-reverse;
+    }
+    .hv-table [data-align='center'] > .hv-table-sort {
+        justify-content: center;
+    }
+    .hv-table-sort:hover {
+        color: var(--hv-foreground);
+        background: var(--hv-hover);
+    }
+    .hv-table-sort:focus-visible {
+        outline-offset: -2px;
+    }
+    .hv-table-arrow {
+        opacity: 0;
+    }
+    .hv-table-sort:is(:hover, :focus-visible) .hv-table-arrow {
+        opacity: 0.5;
+    }
+    .hv-table .hv-table-arrow[data-on] {
+        opacity: 1;
+        color: var(--hv-accent-text);
+    }
+    .hv-table[data-platform='desktop'] tbody tr:hover {
+        background: var(--hv-hover);
+    }
+    .hv-table tbody tr[data-selected] {
+        background: color-mix(in srgb, var(--hv-accent) 22%, transparent);
+    }
+    .hv-table .hv-table-check {
+        inline-size: 1px;
+        padding-block: 0;
+    }
+    .hv-table .hv-table-empty {
+        padding-block: 24px;
+        color: var(--hv-subtle);
+    }
+    .hv-table[data-platform='phone'] :is(table, tbody, tr, th, td, caption) {
+        display: block;
+    }
+    .hv-table[data-platform='phone'] tbody tr {
+        position: relative;
+        padding-block: 12px;
+        border-block-end: 1px solid var(--hv-disabled);
+    }
+    .hv-table[data-platform='phone'] tbody :is(th, td) {
+        padding: 2px 0;
+        text-align: start;
+    }
+    .hv-table[data-platform='phone'] tbody th {
+        font-size: var(--hv-type-title-size);
+        font-weight: 350;
+        line-height: 1.25;
+    }
+    .hv-table[data-platform='phone'] tbody td:not(.hv-table-empty, .hv-table-check) {
+        display: flex;
+        gap: 12px;
+    }
+    .hv-table-label {
+        flex: 0 0 38%;
+        color: var(--hv-subtle);
+    }
+    .hv-table[data-platform='phone'] .hv-table-value {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+    .hv-table[data-platform='phone'] tr:has(> .hv-table-check) {
+        padding-inline-start: 48px;
+    }
+    .hv-table[data-platform='phone'] tbody .hv-table-check {
+        position: absolute;
+        inset-block-start: 6px;
+        inset-inline-start: 4px;
+    }
+    .hv-table-tools {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+    }
+    .hv-table-tools > :last-child:not(:first-child),
+    .hv-table-tools > :only-child {
+        flex: 1;
+    }
+
+    .hv-tree,
+    .hv-tree ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .hv-tree-item {
+        outline: none;
+    }
+    .hv-tree-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 32px;
+        padding-inline: calc(var(--hv-level) * 20px + 4px) 12px;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .hv-tree-row:hover {
+        background: var(--hv-hover);
+    }
+    .hv-tree-item[aria-selected='true'] > .hv-tree-row {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-tree-item[aria-disabled] > .hv-tree-row {
+        color: var(--hv-disabled);
+        cursor: default;
+    }
+    .hv-tree .hv-tree-item:focus-visible {
+        outline: none;
+    }
+    .hv-tree-item:focus-visible > .hv-tree-row {
+        outline: 2px solid var(--hv-foreground);
+        outline-offset: -2px;
+    }
+    .hv-tree-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 24px;
+        align-self: stretch;
+    }
+    .hv-tree-arrow .hv-icon {
+        transition: rotate calc(167ms * var(--hv-motion)) var(--hv-curve);
+    }
+    .hv-tree-arrow[data-open] .hv-icon {
+        rotate: 90deg;
+    }
+    [dir='rtl'] .hv-tree-arrow[data-open] .hv-icon {
+        rotate: -90deg;
+    }
+    .hv-tree-label {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+    .hv-tree[data-platform='phone'] .hv-tree-row {
+        min-block-size: 48px;
+        font-size: var(--hv-type-subtitle-size);
+    }
+
+    .hv-card {
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+        padding: 0;
+        border: 0;
+        background: var(--hv-chrome);
+        color: var(--hv-foreground);
+        text-align: start;
+        text-decoration: none;
+    }
+    :is(a, button).hv-card {
+        cursor: pointer;
+    }
+    :is(a, button).hv-card:hover {
+        outline: 3px solid color-mix(in srgb, var(--hv-foreground) 35%, transparent);
+    }
+    :is(a, button).hv-card:focus-visible {
+        outline: 3px solid var(--hv-foreground);
+    }
+    .hv-card-media {
+        display: block;
+        overflow: hidden;
+    }
+    .hv-card-media > img {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+    }
+    .hv-card-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        padding: 14px 16px 16px;
+    }
+    .hv-card-title {
+        margin: 0;
+        font-size: var(--hv-type-title-size);
+        font-weight: var(--hv-type-title-weight);
+        line-height: var(--hv-type-title-line);
+    }
+    .hv-card-subtitle {
+        color: var(--hv-subtle);
+        font-size: var(--hv-type-caption-size);
+    }
+    .hv-card-content {
+        display: block;
+        margin-block-start: 8px;
+    }
+    .hv-card-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0 16px 16px;
+    }
+    .hv-card[data-platform='phone'] .hv-card-body {
+        padding: 12px;
+    }
+
+    .hv-avatar {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--hv-size);
+        block-size: var(--hv-size);
+        overflow: hidden;
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+        font-size: calc(var(--hv-size) * 0.4);
+        line-height: 1;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .hv-avatar > img {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+    }
+
+    .hv-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-inline-size: 100%;
+        min-block-size: 26px;
+        padding-inline: 8px;
+        background: var(--hv-surface);
+        font-size: var(--hv-type-caption-size);
+    }
+    .hv-tag[data-accent] {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-tag .hv-icon {
+        inline-size: 14px;
+        block-size: 14px;
+    }
+    .hv-tag-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .hv-tag-remove {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        align-self: stretch;
+        min-inline-size: 26px;
+        margin-inline-end: -8px;
+        padding: 0;
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+    .hv-tag-remove:hover {
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+    }
+    .hv-tag-remove:focus-visible {
+        outline-offset: -2px;
+    }
+    .hv-tag[data-platform='phone'] {
+        min-block-size: 36px;
+    }
+    .hv-tag[data-platform='phone'] .hv-tag-remove {
+        min-inline-size: 40px;
+    }
+
+    .hv-timeline {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .hv-timeline > li {
+        display: grid;
+        grid-template-columns: minmax(64px, max-content) 28px minmax(0, 1fr);
+        column-gap: 12px;
+        position: relative;
+        padding-block-end: 24px;
+    }
+    .hv-timeline-time {
+        grid-column: 1;
+        text-align: end;
+        color: var(--hv-subtle);
+        font-size: var(--hv-type-caption-size);
+        line-height: 28px;
+    }
+    .hv-timeline-marker {
+        grid-column: 2;
+        position: relative;
+        inline-size: 12px;
+        block-size: 12px;
+        margin: 8px;
+        background: var(--hv-subtle);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .hv-timeline-marker[data-icon] {
+        inline-size: 28px;
+        block-size: 28px;
+        margin: 0;
+        background: var(--hv-surface);
+    }
+    .hv-timeline-marker .hv-icon {
+        inline-size: 16px;
+        block-size: 16px;
+    }
+    .hv-timeline > li:not(:last-child) .hv-timeline-marker::after {
+        content: '';
+        position: absolute;
+    }
+    .hv-timeline > li:not(:last-child)::before {
+        content: '';
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: center;
+        inline-size: 2px;
+        margin-block: 24px -4px;
+        background: var(--hv-border);
+        opacity: 0.4;
+    }
+    .hv-timeline-marker,
+    .hv-timeline-time,
+    .hv-timeline-body {
+        grid-row: 1;
+    }
+    .hv-timeline-body {
+        grid-column: 3;
+        line-height: 1.4;
+        padding-block-start: 3px;
+    }
+    .hv-timeline-title {
+        font-weight: 600;
+    }
+    .hv-timeline-description {
+        color: var(--hv-subtle);
+    }
+    .hv-timeline > li[aria-current] .hv-timeline-marker {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-timeline[data-platform='phone'] > li {
+        grid-template-columns: 28px minmax(0, 1fr);
+    }
+    .hv-timeline[data-platform='phone'] > li::before {
+        grid-column: 1;
+        grid-row: 1 / 3;
+    }
+    .hv-timeline[data-platform='phone'] .hv-timeline-marker {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .hv-timeline[data-platform='phone'] .hv-timeline-time {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: start;
+    }
+    .hv-timeline[data-platform='phone'] .hv-timeline-time:empty {
+        display: none;
+    }
+    .hv-timeline[data-platform='phone'] .hv-timeline-body {
+        grid-column: 2;
+        grid-row: 2;
+        padding: 0;
+    }
+    @media (forced-colors: active) {
+        .hv-avatar,
+        .hv-tag,
+        .hv-card,
+        .hv-timeline-marker {
+            border: 1px solid;
+        }
+        .hv-tree-item[aria-selected='true'] > .hv-tree-row,
+        .hv-table tr[data-selected] {
+            outline: 2px solid Highlight;
+            outline-offset: -2px;
+        }
+    }
+}

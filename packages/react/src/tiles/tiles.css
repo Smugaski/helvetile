@@ -1,0 +1,226 @@
+@layer hv.components {
+    .hv-tile {
+        --hv-tile-gap: 10px;
+        position: relative;
+        display: block;
+        flex: none;
+        inline-size: 150px;
+        block-size: 150px;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        text-align: start;
+        text-decoration: none;
+        background: var(--hv-tile, var(--hv-accent)) center / cover;
+        color: var(--hv-tile-foreground, var(--hv-accent-foreground));
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .hv-tile[data-size='small'] {
+        inline-size: 70px;
+        block-size: 70px;
+    }
+    .hv-tile[data-size='wide'] {
+        inline-size: 310px;
+    }
+    .hv-tile[data-size='large'] {
+        inline-size: 310px;
+        block-size: 310px;
+    }
+    :is(a, button).hv-tile {
+        cursor: pointer;
+    }
+    :is(a, button).hv-tile:hover {
+        outline: 3px solid color-mix(in srgb, var(--hv-foreground) 35%, transparent);
+    }
+    :is(a, button).hv-tile:focus-visible {
+        outline: 3px solid var(--hv-foreground);
+        outline-offset: 1px;
+    }
+    .hv-tile:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+    .hv-tile-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .hv-tile-center .hv-icon {
+        inline-size: 48px;
+        block-size: 48px;
+    }
+    .hv-tile[data-size='small'] .hv-icon {
+        inline-size: 30px;
+        block-size: 30px;
+    }
+    .hv-tile[data-size='large'] .hv-tile-center .hv-icon {
+        inline-size: 80px;
+        block-size: 80px;
+    }
+    .hv-tile-count {
+        font-size: 40px;
+        font-weight: 300;
+        line-height: 1;
+    }
+    .hv-tile[data-size='small'] .hv-tile-count {
+        position: absolute;
+        inset-block-end: 4px;
+        inset-inline-end: 6px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    .hv-tile-title {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        padding: 6px 10px 8px;
+        font-size: 14px;
+        line-height: 1.2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        z-index: 1;
+    }
+    .hv-tile[data-image] {
+        color: #fff;
+    }
+    .hv-tile[data-image] .hv-tile-title {
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+    .hv-tile-faces {
+        position: absolute;
+        inset: 0;
+        display: block;
+        perspective: 800px;
+    }
+    .hv-tile-face {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        overflow: hidden;
+        backface-visibility: hidden;
+        visibility: hidden;
+        transition:
+            transform calc(700ms * var(--hv-motion)) var(--hv-curve),
+            opacity calc(500ms * var(--hv-motion)) linear,
+            visibility 0s calc(700ms * var(--hv-motion));
+    }
+    .hv-tile-face > img {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+    }
+    .hv-tile-face[data-state='current'] {
+        visibility: visible;
+        transition-delay: 0s;
+    }
+    [data-effect='flip'] > .hv-tile-face {
+        transform: rotateX(-180deg);
+    }
+    [data-effect='flip'] > .hv-tile-face[data-state='past'] {
+        transform: rotateX(180deg);
+    }
+    [data-effect='flip'] > .hv-tile-face[data-state='current'] {
+        transform: none;
+    }
+    [data-effect='peek'] > .hv-tile-face {
+        transform: translateY(100%);
+    }
+    [data-effect='peek'] > .hv-tile-face[data-state='past'] {
+        transform: translateY(-100%);
+    }
+    [data-effect='peek'] > .hv-tile-face[data-state='current'] {
+        transform: none;
+    }
+    [data-effect='cycle'] > .hv-tile-face {
+        opacity: 0;
+    }
+    [data-effect='cycle'] > .hv-tile-face[data-state='current'] {
+        opacity: 1;
+    }
+
+    .hv-tile-grid {
+        display: flex;
+        gap: 60px;
+        align-items: flex-start;
+    }
+    .hv-tile-grid[data-platform='desktop'] {
+        overflow-x: auto;
+        padding: 5px;
+    }
+    .hv-tile-group {
+        flex: none;
+    }
+    .hv-tile-group-title {
+        margin: 0 0 14px;
+        font-size: var(--hv-type-title-size);
+        font-weight: var(--hv-type-title-weight);
+    }
+    .hv-tile-group-grid {
+        display: grid;
+        grid-template-columns: repeat(var(--hv-columns), 70px);
+        grid-auto-rows: 70px;
+        grid-auto-flow: dense;
+        gap: 10px;
+    }
+    .hv-tile-slot {
+        grid-area: span 2 / span 2;
+        min-inline-size: 0;
+    }
+    .hv-tile-slot[data-size='small'] {
+        grid-area: span 1 / span 1;
+    }
+    .hv-tile-slot[data-size='wide'] {
+        grid-area: span 2 / span 4;
+    }
+    .hv-tile-slot[data-size='large'] {
+        grid-area: span 4 / span 4;
+    }
+    .hv-tile-slot > .hv-tile {
+        inline-size: 100%;
+        block-size: 100%;
+    }
+    .hv-tile-group-grid[data-dragging] {
+        cursor: grabbing;
+    }
+    .hv-tile-group-grid[data-dragging] .hv-tile-slot {
+        scale: 0.94;
+        transition: scale calc(167ms * var(--hv-motion));
+    }
+    .hv-tile-group-grid[data-dragging] .hv-tile-slot[data-held] {
+        scale: 1.04;
+        z-index: 1;
+        opacity: 0.85;
+    }
+    .hv-tile-grid[data-platform='phone'] {
+        flex-direction: column;
+        gap: 28px;
+        padding: 12px;
+        container-type: inline-size;
+    }
+    .hv-tile-grid[data-platform='phone'] .hv-tile-group {
+        inline-size: 100%;
+    }
+    .hv-tile-grid[data-platform='phone'] .hv-tile-group-grid {
+        --hv-cell: calc((100cqi - 30px) / 4);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: var(--hv-cell);
+    }
+    .hv-tile-grid[data-platform='phone'] .hv-tile-slot:is([data-size='wide'], [data-size='large']) {
+        grid-column: 1 / -1;
+    }
+    @media (forced-colors: active) {
+        .hv-tile {
+            border: 2px solid;
+        }
+    }
+}
