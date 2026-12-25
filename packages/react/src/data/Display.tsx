@@ -26,6 +26,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>, B
     href?: string;
     /** Heading level, to fit the page's outline. */
     level?: 2 | 3 | 4 | 5 | 6;
+    /** Main content. */
     children?: ReactNode;
 }
 

@@ -122,11 +122,13 @@ const ToastContext = createContext<ToastApi | null>(null);
 
 /** Props for {@link ToastProvider}. */
 export interface ToastProviderProps {
+    /** The app. */
     children?: ReactNode;
     /** Most toasts on screen at once. */
     limit?: number;
     /** Accessible name of the toast area. */
     label?: string;
+    /** Forces the desktop or phone form. */
     platform?: PlatformSetting;
 }
 

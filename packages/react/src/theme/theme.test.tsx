@@ -128,6 +128,16 @@ describe('ThemeProvider', () => {
         expect(document.getElementById('hv-theme-script')!.textContent).toBe('.x{}');
         document.getElementById('hv-theme-script')!.remove();
     });
+    it('the stand-in styles match the phone form too', () => {
+        const script = getThemeScript({ storageKey: 'none' });
+        new Function('matchMedia', script)(window.matchMedia);
+        const css = document.getElementById('hv-theme-script')!;
+        const [desktop, phone] = css.textContent!.split('@media');
+        expect(desktop).toContain('--hv-chrome:#2b2b2b');
+        expect(phone).toContain('--hv-chrome:#1f1f1f');
+        expect(phone).toContain('--hv-background:#000000');
+        css.remove();
+    });
     it('switches at 640px, and an override wins', () => {
         setViewport({ width: 640 });
         const view = render(

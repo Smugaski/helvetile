@@ -152,9 +152,6 @@
         padding: 0;
     }
     .hv-tree-item {
-        outline: none;
-    }
-    .hv-tree-row {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -164,21 +161,18 @@
         user-select: none;
         -webkit-user-select: none;
     }
-    .hv-tree-row:hover {
+    .hv-tree-item:hover {
         background: var(--hv-hover);
     }
-    .hv-tree-item[aria-selected='true'] > .hv-tree-row {
+    .hv-tree-item[aria-selected='true'] {
         background: var(--hv-accent);
         color: var(--hv-accent-foreground);
     }
-    .hv-tree-item[aria-disabled] > .hv-tree-row {
+    .hv-tree-item[aria-disabled] {
         color: var(--hv-disabled);
         cursor: default;
     }
-    .hv-tree .hv-tree-item:focus-visible {
-        outline: none;
-    }
-    .hv-tree-item:focus-visible > .hv-tree-row {
+    .hv-tree-item:focus-visible {
         outline: 2px solid var(--hv-foreground);
         outline-offset: -2px;
     }
@@ -202,7 +196,7 @@
         min-inline-size: 0;
         overflow-wrap: anywhere;
     }
-    .hv-tree[data-platform='phone'] .hv-tree-row {
+    .hv-tree[data-platform='phone'] .hv-tree-item {
         min-block-size: 48px;
         font-size: var(--hv-type-subtitle-size);
     }
@@ -261,6 +255,9 @@
         flex-wrap: wrap;
         gap: 8px;
         padding: 0 16px 16px;
+    }
+    .hv-card[data-platform='phone'] .hv-card-actions {
+        padding: 0 12px 12px;
     }
     .hv-card[data-platform='phone'] .hv-card-body {
         padding: 12px;
@@ -376,19 +373,15 @@
         inline-size: 16px;
         block-size: 16px;
     }
-    .hv-timeline > li:not(:last-child) .hv-timeline-marker::after {
-        content: '';
-        position: absolute;
-    }
     .hv-timeline > li:not(:last-child)::before {
         content: '';
         grid-column: 2;
         grid-row: 1;
         justify-self: center;
         inline-size: 2px;
-        margin-block: 24px -4px;
+        /* Reaches through the space below, as far as the next marker. */
+        margin-block: 28px -24px;
         background: var(--hv-border);
-        opacity: 0.4;
     }
     .hv-timeline-marker,
     .hv-timeline-time,
@@ -429,6 +422,13 @@
     .hv-timeline[data-platform='phone'] .hv-timeline-time:empty {
         display: none;
     }
+    .hv-timeline[data-platform='phone']
+        .hv-timeline-time:empty
+        + .hv-timeline-marker
+        + .hv-timeline-body {
+        grid-row: 1;
+        padding-block-start: 3px;
+    }
     .hv-timeline[data-platform='phone'] .hv-timeline-body {
         grid-column: 2;
         grid-row: 2;
@@ -441,7 +441,7 @@
         .hv-timeline-marker {
             border: 1px solid;
         }
-        .hv-tree-item[aria-selected='true'] > .hv-tree-row,
+        .hv-tree-item[aria-selected='true'],
         .hv-table tr[data-selected] {
             outline: 2px solid Highlight;
             outline-offset: -2px;

@@ -23,7 +23,7 @@ const css = entry.replace(
 );
 writeFileSync(join(dist, 'styles.css'), css);
 
-cpSync(join(src, 'styles/fonts.css'), join(dist, 'fonts.css'));
+cpSync(join(src, 'fonts.css'), join(dist, 'fonts.css'));
 mkdirSync(join(dist, 'fonts'));
 for (const file of readdirSync(join(src, 'fonts')))
     cpSync(join(src, 'fonts', file), join(dist, 'fonts', file));

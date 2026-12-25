@@ -148,6 +148,11 @@
         opacity: 1;
     }
 
+    .hv-tile-faces[data-effect='cycle'] ~ .hv-tile-title {
+        background: rgba(0, 0, 0, 0.6);
+        color: #fff;
+    }
+
     .hv-tile-grid {
         display: flex;
         gap: 60px;

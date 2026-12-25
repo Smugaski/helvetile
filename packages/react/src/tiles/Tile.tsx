@@ -45,7 +45,9 @@ export interface TileProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | '
     image?: string;
     /** Makes the tile a link. */
     href?: string;
+    /** Makes the tile a button. */
     onClick?: MouseEventHandler<HTMLElement>;
+    /** Greys it out and stops it from being pressed. */
     disabled?: boolean;
     /** Custom content, in place of the icon and number. */
     children?: ReactNode;

@@ -145,6 +145,8 @@
         background: var(--hv-background);
         border: 2px solid var(--hv-accent-text);
         color: var(--hv-accent-text);
+        box-sizing: border-box;
+        font-family: inherit;
         font-size: var(--hv-type-title-size);
         font-weight: 400;
         line-height: 1;

@@ -1,0 +1,353 @@
+body {
+    margin: 0;
+}
+.page {
+    min-height: 100vh;
+}
+.site-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--hv-background);
+}
+.brand {
+    margin-inline-end: auto;
+    font-size: 26px;
+    font-weight: 300;
+    color: var(--hv-foreground);
+    text-decoration: none;
+}
+.brand:focus-visible,
+.doc-link:focus-visible,
+main :is(pre, a):focus-visible {
+    outline: 2px solid var(--hv-foreground);
+    outline-offset: 2px;
+}
+.skip {
+    position: absolute;
+    inset-inline-start: 8px;
+    top: -60px;
+    z-index: 10;
+    padding: 8px 14px;
+    background: var(--hv-foreground);
+    color: var(--hv-background);
+}
+.skip:focus {
+    top: 8px;
+}
+.site-nav {
+    padding: 8px 12px 48px 24px;
+}
+.site-nav h2 {
+    margin: 22px 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hv-subtle);
+}
+.site-nav .hv-list-item {
+    min-block-size: 32px;
+    padding-block: 4px;
+}
+.site-nav [aria-current] {
+    background: var(--hv-accent);
+    color: var(--hv-accent-foreground);
+}
+@media (min-width: 640px) {
+    .site-body > .hv-split-pane {
+        position: sticky;
+        top: 60px;
+        height: calc(100vh - 60px);
+    }
+    .site-body > .hv-split-content {
+        overflow: visible;
+    }
+}
+main {
+    max-width: 920px;
+    padding: 16px 40px 80px;
+    outline: none;
+}
+main h2:not([class*='hv-']) {
+    margin: 44px 0 10px;
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1.2;
+}
+main p,
+main ul:not([class]) > li {
+    max-width: 68ch;
+    line-height: 1.55;
+}
+main .lead {
+    font-size: 19px;
+    font-weight: 300;
+    line-height: 1.45;
+}
+.doc-link {
+    color: var(--hv-accent-text);
+}
+.fine {
+    color: var(--hv-subtle);
+    font-size: 13px;
+}
+code {
+    font-family: Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+    font-size: 0.92em;
+}
+p > code,
+li > code {
+    overflow-wrap: anywhere;
+}
+main p > code,
+main li > code {
+    background: var(--hv-hover);
+    padding: 1px 5px;
+}
+
+.example {
+    margin-block: 24px 36px;
+}
+.example h3 {
+    margin: 0;
+}
+.example > p {
+    margin: 4px 0 12px;
+}
+.example-stage {
+    padding: 24px;
+    margin-top: 12px;
+    border: 1px solid var(--hv-border);
+    min-width: 0;
+}
+.example-phone {
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    margin-top: 12px;
+    background: var(--hv-chrome);
+}
+.example-phone iframe {
+    width: 390px;
+    height: 640px;
+    border: 10px solid #111;
+    outline: 1px solid #777;
+    background: var(--hv-background);
+}
+.example-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+.embed {
+    padding: 24px 12px;
+    max-width: none;
+}
+
+.code {
+    position: relative;
+    margin-block: 12px;
+}
+.code pre {
+    margin: 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    background: var(--hv-chrome);
+    line-height: 1.5;
+    tab-size: 4;
+}
+.code .code-copy {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 6px;
+    background: var(--hv-chrome);
+}
+[dir='rtl'] pre {
+    direction: ltr;
+    text-align: left;
+}
+.tok-comment {
+    color: var(--hv-subtle);
+}
+.tok-string {
+    color: var(--hv-success);
+}
+.tok-tag,
+.tok-keyword {
+    color: var(--hv-accent-text);
+}
+.tok-number {
+    color: var(--hv-error);
+}
+
+.props {
+    margin-block: 20px 36px;
+}
+.props h3 {
+    margin: 0 0 8px;
+}
+.props .required {
+    color: var(--hv-accent-text);
+    font-size: 12px;
+}
+.props .type {
+    color: var(--hv-subtle);
+    overflow-wrap: anywhere;
+}
+.props .hv-table[data-platform='desktop'] :is(th, td) {
+    vertical-align: top;
+}
+
+.theme-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 240px;
+}
+.accents,
+.colours {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 440px;
+}
+.accents legend,
+.colours legend {
+    padding: 0 0 6px;
+}
+.accents button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 3px solid transparent;
+    background-clip: border-box !important;
+    cursor: pointer;
+}
+.accents button[aria-pressed='true'] {
+    border-color: var(--hv-foreground);
+    box-shadow: inset 0 0 0 2px var(--hv-background);
+}
+.accents button:focus-visible,
+main input[type='color']:focus-visible {
+    outline: 2px solid var(--hv-foreground);
+    outline-offset: 2px;
+}
+.accent-custom,
+.colours label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-basis: 100%;
+}
+input[type='color'] {
+    width: 40px;
+    height: 32px;
+    padding: 0;
+    border: 2px solid var(--hv-border);
+    background: none;
+}
+.swatch-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.swatch-row i {
+    width: 20px;
+    height: 20px;
+}
+
+.home-tiles {
+    margin-block: 28px;
+}
+.facts {
+    padding: 0;
+    list-style: none;
+}
+.facts li {
+    margin-block: 14px;
+}
+main .motion-tile {
+    inline-size: 100%;
+    block-size: 90px;
+}
+.icon-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
+.icon-grid button {
+    width: 100%;
+    padding: 16px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.icon-grid button:hover {
+    background: var(--hv-hover);
+}
+.icon-grid button:focus-visible {
+    outline: 2px solid var(--hv-foreground);
+    outline-offset: -2px;
+}
+
+.builder {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+}
+.builder-preview {
+    border: 1px solid var(--hv-border);
+    min-width: 0;
+}
+.mail-list [data-unread='true'] .hv-list-title {
+    font-weight: 600;
+}
+.mail-list [data-unread='true'] .hv-list-description {
+    color: var(--hv-accent-text);
+}
+
+@media (max-width: 639.98px) {
+    .site-header {
+        padding-inline: 12px;
+        gap: 8px;
+    }
+    main {
+        padding: 8px 12px 64px;
+    }
+    .site-nav {
+        padding-inline: 0;
+    }
+    .site-nav .hv-list-item {
+        min-block-size: 44px;
+    }
+    main .hv-tile-grid {
+        padding-inline: 0;
+    }
+    .example-stage {
+        padding: 0;
+        border: 0;
+    }
+    .builder {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .accents button {
+        width: 44px;
+        height: 44px;
+    }
+}

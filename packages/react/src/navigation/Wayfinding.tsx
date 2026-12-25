@@ -107,8 +107,9 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
     siblings?: number;
     /** Accessible name of the navigation. */
     label?: string;
-    /** Accessible names of the arrows. */
+    /** Accessible name of the back arrow. */
     previousLabel?: string;
+    /** Accessible name of the forward arrow. */
     nextLabel?: string;
     /** Writes the position text on phones. */
     formatPosition?: (page: number, count: number) => string;
@@ -303,6 +304,7 @@ export interface ExpanderProps
     defaultOpen?: boolean;
     /** Called when it opens or closes. */
     onOpenChange?: (open: boolean) => void;
+    /** Greys it out and keeps it as it is. */
     disabled?: boolean;
     /** Heading level of the header, to fit the page's outline. */
     headingLevel?: 2 | 3 | 4 | 5 | 6;

@@ -12,7 +12,7 @@
     "build:docs": "npm run build && npm run build -w docs",
     "test": "npm test -w helvetile --",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "eslint packages apps",
+    "lint": "eslint packages apps e2e playwright.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "e2e": "playwright test",

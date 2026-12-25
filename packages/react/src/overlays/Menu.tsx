@@ -242,6 +242,7 @@ export function MenuDivider() {
 /** Props for {@link MenuGroup}. */
 export interface MenuGroupProps {
     /** Heading above the group. */ label: string;
+    /** `MenuItem` elements. */
     children?: ReactNode;
 }
 /** A labelled group of menu items. */
@@ -263,6 +264,7 @@ export interface SubMenuProps {
     label: string;
     /** Icon before the label. */
     icon?: ReactNode;
+    /** Greys it out and keeps it closed. */
     disabled?: boolean;
     /** Items in the submenu. */
     children?: ReactNode;

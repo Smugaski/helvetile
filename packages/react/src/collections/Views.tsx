@@ -31,6 +31,10 @@ export interface SemanticZoomProps
     zoomOutLabel?: string;
     /** Accessible name of the button that goes back. */
     zoomInLabel?: string;
+    /** Accessible name of the detailed view. */
+    detailLabel?: string;
+    /** Accessible name of the overview. */
+    overviewLabel?: string;
 }
 
 /** Two views of the same content, detail and overview. Pinch, Ctrl and the wheel, or the button switch. */
@@ -44,6 +48,8 @@ export const SemanticZoom = forwardRef<HTMLDivElement, SemanticZoomProps>(
             onOutChange,
             zoomOutLabel = 'Zoom out',
             zoomInLabel = 'Zoom in',
+            detailLabel = 'Details',
+            overviewLabel = 'Overview',
             platform: platformProp,
             className,
             ...rest
@@ -107,7 +113,14 @@ export const SemanticZoom = forwardRef<HTMLDivElement, SemanticZoomProps>(
                     lift(e);
                 }}
             >
-                <div className="hv-zoom-view" key={out ? 'out' : 'in'}>
+                <div
+                    key={out ? 'out' : 'in'}
+                    className="hv-zoom-view"
+                    // Takes focus so that it can be scrolled from the keyboard.
+                    tabIndex={0}
+                    role="group"
+                    aria-label={out ? overviewLabel : detailLabel}
+                >
                     {out &&
                         (typeof zoomedOut === 'function'
                             ? zoomedOut(() => setOut(false))
@@ -141,8 +154,9 @@ export interface FlipViewProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onC
     loop?: boolean;
     /** Shows a dot for each item. */
     indicator?: boolean;
-    /** Accessible names of the arrows. */
+    /** Accessible name of the back arrow. */
     previousLabel?: string;
+    /** Accessible name of the forward arrow. */
     nextLabel?: string;
     /** Writes the position, for screen readers. */
     formatPosition?: (position: number, count: number) => string;

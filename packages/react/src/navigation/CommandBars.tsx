@@ -104,7 +104,7 @@ export const AppBar = forwardRef<HTMLDivElement, AppBarProps>(function AppBar(pr
             disabled={command.disabled}
             onClick={() => run(command)}
         >
-            <span className="hv-command-ring">{command.icon}</span>
+            {command.icon && <span className="hv-command-ring">{command.icon}</span>}
             <span className="hv-command-label" aria-hidden="true">
                 {command.label}
             </span>

@@ -22,6 +22,8 @@ export interface Palette {
     disabled: string;
     /** App bars, menus and other chrome. */
     chrome: string;
+    /** The same in the phone form, where the page is black. */
+    phoneChrome: string;
     /** Flyouts, menus and dialogs on desktop. */
     surface: string;
     border: string;
@@ -105,7 +107,8 @@ export const defaultTheme: Theme = {
             foreground: '#ffffff',
             subtle: '#a8a8a8',
             disabled: 'rgba(255,255,255,0.4)',
-            chrome: '#1f1f1f',
+            chrome: '#2b2b2b',
+            phoneChrome: '#1f1f1f',
             surface: '#2b2b2b',
             border: 'rgba(255,255,255,0.4)',
             hover: 'rgba(255,255,255,0.13)',
@@ -124,6 +127,7 @@ export const defaultTheme: Theme = {
             subtle: '#5e5e5e',
             disabled: 'rgba(0,0,0,0.4)',
             chrome: '#e6e6e6',
+            phoneChrome: '#e6e6e6',
             surface: '#ffffff',
             border: 'rgba(0,0,0,0.44)',
             hover: 'rgba(0,0,0,0.13)',
@@ -221,17 +225,24 @@ export function themeVars(
     platform: Platform,
 ): CssVars {
     const palette = theme.colors[mode];
-    const { background: desktopBackground, phoneBackground, ...rest } = palette;
+    const {
+        background: desktopBackground,
+        phoneBackground,
+        chrome: desktopChrome,
+        phoneChrome,
+        ...rest
+    } = palette;
     const background = platform === 'phone' ? phoneBackground : desktopBackground;
+    const chrome = platform === 'phone' ? phoneChrome : desktopChrome;
     const accent = resolveAccent(accentSetting);
     parseHex(accent); // throws a helpful error for unknown names
     const solid = (c: string) => /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c);
-    const vars: CssVars = { '--hv-background': background };
+    const vars: CssVars = { '--hv-background': background, '--hv-chrome': chrome };
     for (const [key, value] of Object.entries(rest)) vars[`--hv-${kebab(key)}`] = value;
     const accentForeground = theme.accentForeground ?? pickForeground(accent);
     // Hover and press move away from the text colour, so contrast never drops.
     const away = accentForeground.toLowerCase() === '#000000' ? 1 : -1;
-    const grounds = [background, palette.surface, palette.chrome].filter(solid);
+    const grounds = [background, palette.surface, chrome].filter(solid);
     Object.assign(vars, {
         '--hv-accent': accent,
         '--hv-accent-hover': shade(accent, away * 0.12),

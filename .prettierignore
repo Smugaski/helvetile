@@ -5,3 +5,4 @@ docs/superpowers
 info.md
 apps/docs/src/generated
 packages/react/{LICENSE,NOTICE,README.md}
+apps/docs/src/props.json

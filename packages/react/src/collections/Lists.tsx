@@ -61,6 +61,7 @@ export interface ListItemProps extends Omit<HTMLAttributes<HTMLElement>, 'title'
     end?: ReactNode;
     /** Makes the row a link. */
     href?: string;
+    /** Greys it out and stops it from being pressed. */
     disabled?: boolean;
 }
 

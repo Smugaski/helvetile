@@ -55,6 +55,13 @@
         border: 2px solid currentColor;
         border-radius: 50%;
     }
+    .hv-command-label:only-child {
+        margin-block: auto;
+        font-size: var(--hv-type-body-size);
+    }
+    .hv-command:hover .hv-command-label:only-child {
+        text-decoration: underline;
+    }
     .hv-command:hover .hv-command-ring {
         background: var(--hv-hover);
     }
@@ -333,6 +340,7 @@
         overflow: auto;
     }
     .hv-split-overlay {
+        padding: 12px 18px;
         block-size: 100%;
     }
 
@@ -438,6 +446,8 @@
         background: none;
         border: 0;
         font: inherit;
+        color: inherit;
+        text-transform: inherit;
         cursor: pointer;
     }
     .hv-hub-title button:hover {
@@ -657,6 +667,7 @@
         align-items: center;
         justify-content: center;
         min-inline-size: 20px;
+        block-size: 1.36em;
         font-weight: 600;
     }
     .hv-step-text {

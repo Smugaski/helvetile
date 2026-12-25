@@ -1,0 +1,16 @@
+{
+  "name": "docs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "props": "node scripts/gen-props.mjs",
+    "dev": "npm run props && vite",
+    "build": "npm run props && vite build",
+    "preview": "vite preview",
+    "typecheck": "npm run props && tsc --noEmit"
+  },
+  "dependencies": {
+    "helvetile": "*"
+  }
+}

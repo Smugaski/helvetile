@@ -24,14 +24,15 @@ interface Choice {
  * @returns A stylesheet for the outermost provider.
  */
 function colorCss(theme: Theme, mode: ColorMode, accent: string): string {
-    const vars = themeVars(theme, mode, accent, 'desktop');
-    const phone = themeVars(theme, mode, accent, 'phone');
-    const css = Object.entries(vars)
-        .filter(([k]) => !/^--hv-(type|font|space|curve|motion)/.test(k))
-        .map(([k, v]) => `${k}:${v}!important`)
-        .join(';');
+    const desktop = themeVars(theme, mode, accent, 'desktop') as Record<string, string>;
+    const phone = Object.entries(themeVars(theme, mode, accent, 'phone'));
+    const write = (vars: [string, string][]) =>
+        vars
+            .filter(([k]) => !/^--hv-(type|font|space|curve|motion)/.test(k))
+            .map(([k, v]) => `${k}:${v}!important`)
+            .join(';');
     const root = '.hv-root:not(.hv-root .hv-root)';
-    return `${root}{${css}}@media(max-width:${theme.breakpoint - 0.02}px){${root}{--hv-background:${phone['--hv-background']}!important}}`;
+    return `${root}{${write(Object.entries(desktop))}}@media(max-width:${theme.breakpoint - 0.02}px){${root}{${write(phone.filter(([k, v]) => desktop[k] !== v))}}}`;
 }
 
 const cssFor = (theme: Theme, accent: string) => ({

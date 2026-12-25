@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { TextField, type TextFieldProps } from '../inputs/TextField.js';
 import { cx, useControlled, useDomId, useEvent, useMergedRef } from '../internal/util.js';
 import { Popup } from '../overlays/base.js';
@@ -106,6 +106,15 @@ export const AutoSuggest = forwardRef<HTMLInputElement, AutoSuggestProps>(
                 onChoose={choose}
             />
         );
+        // The popup lines up with the whole field, including its buttons.
+        const box = useMemo(
+            () => ({
+                get current() {
+                    return own.current?.closest<HTMLElement>('.hv-input-box') ?? null;
+                },
+            }),
+            [],
+        );
         return (
             <div className={cx('hv-suggest', className)} style={rest.style}>
                 <TextField
@@ -153,7 +162,7 @@ export const AutoSuggest = forwardRef<HTMLInputElement, AutoSuggestProps>(
                 <Popup
                     open={open && !phone}
                     onDismiss={close}
-                    anchorRef={own}
+                    anchorRef={box}
                     placement="bottom-start"
                     matchWidth
                     gap={2}

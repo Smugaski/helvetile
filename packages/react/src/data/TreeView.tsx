@@ -8,7 +8,7 @@ import {
     type ReactNode,
 } from 'react';
 import { ChevronRightIcon } from '../icons/index.js';
-import { cx, on, useControlled, useMergedRef, type BaseProps } from '../internal/util.js';
+import { cx, on, useControlled, useDomId, useMergedRef, type BaseProps } from '../internal/util.js';
 import { useRovingFocus } from '../internal/roving.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
 
@@ -64,6 +64,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
     const platform = usePlatform(platformProp);
     const own = useRef<HTMLUListElement>(null);
     const merged = useMergedRef(own, ref);
+    const id = useDomId();
     const [expanded, setExpanded] = useControlled(expandedProp, defaultExpanded, onExpandedChange);
     const [selected, setSelected] = useControlled<string | null>(
         selectedProp,
@@ -78,23 +79,24 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
         typeahead: true,
     });
 
-    const toggle = (id: string, open: boolean) => {
-        if (open === expanded.includes(id)) return;
-        setExpanded(open ? [...expanded, id] : expanded.filter((e) => e !== id));
+    const toggle = (key: string, open: boolean) => {
+        if (open === expanded.includes(key)) return;
+        setExpanded(open ? [...expanded, key] : expanded.filter((e) => e !== key));
     };
-    const onItemKey = (e: KeyboardEvent<HTMLLIElement>, node: TreeNode) => {
-        // Entries are nested, so only the focused one answers.
-        if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
+    const onItemKey = (e: KeyboardEvent<HTMLDivElement>, node: TreeNode) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
         const el = e.currentTarget;
         const rtl = el.closest('[dir]')?.getAttribute('dir') === 'rtl';
         const open = expanded.includes(node.id);
         const parent = !!node.children?.length;
         if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
             if (parent && !open) toggle(node.id, true);
-            else if (parent) el.querySelector<HTMLElement>('[role=treeitem]')?.focus();
+            else if (parent)
+                el.nextElementSibling?.querySelector<HTMLElement>('[role=treeitem]')?.focus();
         } else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
             if (parent && open) toggle(node.id, false);
-            else el.parentElement?.closest<HTMLElement>('[role=treeitem]')?.focus();
+            else
+                (el.closest('[role=group]')?.previousElementSibling as HTMLElement | null)?.focus();
         } else if (e.key === 'Enter' || e.key === ' ') {
             setSelected(node.id);
         } else {
@@ -103,26 +105,26 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
         e.preventDefault();
     };
 
-    const draw = (list: TreeNode[], level: number): ReactNode =>
-        list.map((node) => {
+    const draw = (list: TreeNode[], level: number, path: string): ReactNode =>
+        list.map((node, i) => {
             const parent = !!node.children?.length;
             const open = parent && expanded.includes(node.id);
+            const groupId = `${path}-${i}`;
             return (
-                <li
-                    key={node.id}
-                    role="treeitem"
-                    tabIndex={-1}
-                    aria-label={node.label}
-                    aria-level={level}
-                    aria-expanded={parent ? open : undefined}
-                    aria-selected={selected === node.id}
-                    aria-disabled={node.disabled || undefined}
-                    className="hv-tree-item"
-                    onKeyDown={(e) => onItemKey(e, node)}
-                >
+                <li key={node.id} role="none">
+                    {/* Named by its own label, or the owned entries would be read out with it. */}
                     <div
-                        className="hv-tree-row"
+                        role="treeitem"
+                        aria-labelledby={`${groupId}-label`}
+                        tabIndex={-1}
+                        aria-level={level}
+                        aria-expanded={parent ? open : undefined}
+                        aria-owns={open ? groupId : undefined}
+                        aria-selected={selected === node.id}
+                        aria-disabled={node.disabled || undefined}
+                        className="hv-tree-item"
                         style={{ '--hv-level': level - 1 } as CSSProperties}
+                        onKeyDown={(e) => onItemKey(e, node)}
                         onClick={() => {
                             if (node.disabled) return;
                             setSelected(node.id);
@@ -146,9 +148,15 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
                             {parent && <ChevronRightIcon size={12} className="hv-mirror" />}
                         </span>
                         {node.icon}
-                        <span className="hv-tree-label">{node.label}</span>
+                        <span id={`${groupId}-label`} className="hv-tree-label">
+                            {node.label}
+                        </span>
                     </div>
-                    {open && <ul role="group">{draw(node.children!, level + 1)}</ul>}
+                    {open && (
+                        <ul id={groupId} role="group">
+                            {draw(node.children!, level + 1, groupId)}
+                        </ul>
+                    )}
                 </li>
             );
         });
@@ -170,7 +178,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
                 roving.onFocus(e);
             }}
         >
-            {draw(nodes, 1)}
+            {draw(nodes, 1, id)}
         </ul>
     );
 });
