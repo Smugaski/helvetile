@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (unreleased)
+## 0.1.1
 
 - Quick taps and focused fields no longer zoom the page on phones.
 - `Button` takes an `href` and becomes a link. `aria-current` marks the one for the current page.
