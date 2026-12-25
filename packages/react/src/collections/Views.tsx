@@ -270,7 +270,10 @@ export const FlipView = forwardRef<HTMLDivElement, FlipViewProps>(function FlipV
                             aria-label={formatPosition(i + 1, count)}
                             className="hv-flip-slide"
                             // Items out of sight must not take focus or be read out.
-                            {...(i !== index && { inert: true })}
+                            // Set by hand because React 18 drops the `inert` prop.
+                            ref={(el) => {
+                                el?.toggleAttribute('inert', i !== index);
+                            }}
                         >
                             {slide}
                         </div>
