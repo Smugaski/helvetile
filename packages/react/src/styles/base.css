@@ -1,0 +1,61 @@
+@layer hv.base, hv.components;
+
+@layer hv.base {
+    :where(.hv-root) {
+        background: var(--hv-background);
+        color: var(--hv-foreground);
+        font-family: var(--hv-font);
+        font-size: var(--hv-type-body-size);
+        font-weight: var(--hv-type-body-weight);
+        line-height: var(--hv-type-body-line);
+        -webkit-tap-highlight-color: transparent;
+        text-align: start;
+    }
+    :where(.hv-root[data-mode='dark']) {
+        color-scheme: dark;
+    }
+    :where(.hv-root[data-mode='light']) {
+        color-scheme: light;
+    }
+    :where(.hv-portal) {
+        display: contents;
+    }
+    :where(.hv-root) :where([class^='hv-'], [class*=' hv-']),
+    :where(.hv-root) :where([class^='hv-'], [class*=' hv-'])::before,
+    :where(.hv-root) :where([class^='hv-'], [class*=' hv-'])::after {
+        box-sizing: border-box;
+    }
+    :where(.hv-root)
+        :where(button, input, textarea, select):where([class^='hv-'], [class*=' hv-']) {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        border-radius: 0;
+        margin: 0;
+    }
+    :where(.hv-root) :where([class^='hv-'], [class*=' hv-']):focus-visible {
+        outline: 2px solid var(--hv-foreground);
+        outline-offset: 2px;
+    }
+    .hv-sr-only {
+        position: absolute !important;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .hv-root :where([class^='hv-'], [class*=' hv-']),
+        .hv-root :where([class^='hv-'], [class*=' hv-'])::before,
+        .hv-root :where([class^='hv-'], [class*=' hv-'])::after {
+            transition-duration: 0s !important;
+            animation-duration: 0s !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}

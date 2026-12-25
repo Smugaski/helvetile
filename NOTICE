@@ -1,0 +1,16 @@
+Helvetile
+Copyright 2026 Helvetile contributors
+
+Helvetile is an independent project. It is not affiliated with or endorsed by Microsoft.
+
+Control metrics, colours and animation timings were taken from these Microsoft sources
+and reimplemented:
+
+- WinJS 3.0.1, (c) Microsoft Open Technologies, Inc., Apache License 2.0
+  https://github.com/winjs/winjs
+- Windows Phone Toolkit, (c) Microsoft Corporation, Microsoft Public License (Ms-PL)
+  https://github.com/microsoftarchive/WindowsPhoneToolkit
+- "Theme resources for Windows Phone" and "Themes for Windows Phone", Microsoft Learn
+
+The optional fonts.css ships Selawik, (c) 2015 Microsoft Corporation, with Reserved Font
+Name Selawik, under the SIL Open Font License 1.1. See dist/fonts/OFL.txt.

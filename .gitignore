@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.tgz
+.DS_Store
+apps/docs/src/generated/
+packages/react/LICENSE
+packages/react/NOTICE
+packages/react/README.md

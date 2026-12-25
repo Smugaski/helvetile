@@ -1,0 +1,48 @@
+{
+  "name": "helvetile",
+  "version": "0.1.0",
+  "description": "Accessible React components in Microsoft's Metro design language, with Windows 8.1 and Windows Phone forms.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "NOTICE",
+    "LICENSE",
+    "README.md"
+  ],
+  "keywords": [
+    "react",
+    "components",
+    "ui",
+    "metro",
+    "modern ui",
+    "windows phone",
+    "live tiles",
+    "accessible"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0"
+  }
+}
