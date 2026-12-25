@@ -1,0 +1,55 @@
+@layer hv.components {
+    .hv-stack {
+        display: flex;
+        min-width: 0;
+    }
+    .hv-grid {
+        display: grid;
+    }
+    .hv-icon {
+        display: inline-block;
+        flex: none;
+        vertical-align: middle;
+    }
+    .hv-surface {
+        background: var(--hv-surface);
+        color: var(--hv-foreground);
+        border: 0 solid transparent;
+    }
+    .hv-surface[data-tone='chrome'] {
+        background: var(--hv-chrome);
+    }
+    .hv-surface[data-tone='accent'] {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-surface[data-tone='inverse'] {
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+    }
+    .hv-surface[data-bordered] {
+        border: 2px solid var(--hv-border);
+    }
+    .hv-divider {
+        border: 0;
+        margin: 0;
+        background: var(--hv-border);
+        block-size: 1px;
+        inline-size: 100%;
+        flex: none;
+    }
+    .hv-divider[data-orientation='vertical'] {
+        block-size: auto;
+        align-self: stretch;
+        inline-size: 1px;
+        min-block-size: 1em;
+    }
+    @media (forced-colors: active) {
+        .hv-surface {
+            border: 1px solid;
+        }
+        .hv-divider {
+            background: CanvasText;
+        }
+    }
+}

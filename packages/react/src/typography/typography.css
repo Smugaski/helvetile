@@ -1,0 +1,77 @@
+@layer hv.components {
+    .hv-text {
+        margin: 0;
+        overflow-wrap: break-word;
+    }
+    .hv-text[data-variant='header'] {
+        font-size: var(--hv-type-header-size);
+        font-weight: var(--hv-type-header-weight);
+        line-height: var(--hv-type-header-line);
+    }
+    .hv-text[data-variant='subheader'] {
+        font-size: var(--hv-type-subheader-size);
+        font-weight: var(--hv-type-subheader-weight);
+        line-height: var(--hv-type-subheader-line);
+    }
+    .hv-text[data-variant='title'] {
+        font-size: var(--hv-type-title-size);
+        font-weight: var(--hv-type-title-weight);
+        line-height: var(--hv-type-title-line);
+    }
+    .hv-text[data-variant='subtitle'] {
+        font-size: var(--hv-type-subtitle-size);
+        font-weight: var(--hv-type-subtitle-weight);
+        line-height: var(--hv-type-subtitle-line);
+    }
+    .hv-text[data-variant='body'] {
+        font-size: var(--hv-type-body-size);
+        font-weight: var(--hv-type-body-weight);
+        line-height: var(--hv-type-body-line);
+    }
+    .hv-text[data-variant='base'] {
+        font-size: var(--hv-type-base-size);
+        font-weight: var(--hv-type-base-weight);
+        line-height: var(--hv-type-base-line);
+    }
+    .hv-text[data-variant='caption'] {
+        font-size: var(--hv-type-caption-size);
+        font-weight: var(--hv-type-caption-weight);
+        line-height: var(--hv-type-caption-line);
+    }
+    .hv-text[data-variant='panoramaTitle'] {
+        font-size: var(--hv-type-panorama-title-size);
+        font-weight: var(--hv-type-panorama-title-weight);
+        line-height: var(--hv-type-panorama-title-line);
+    }
+    .hv-text[data-variant='pivotHeader'] {
+        font-size: var(--hv-type-pivot-header-size);
+        font-weight: var(--hv-type-pivot-header-weight);
+        line-height: var(--hv-type-pivot-header-line);
+    }
+    .hv-text[data-tone='subtle'] {
+        color: var(--hv-subtle);
+    }
+    .hv-text[data-tone='accent'] {
+        color: var(--hv-accent-text);
+    }
+    .hv-text[data-tone='error'] {
+        color: var(--hv-error);
+    }
+    .hv-text[data-truncate] {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .hv-link {
+        color: var(--hv-accent-text);
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+        text-decoration-thickness: 1px;
+    }
+    .hv-link:hover {
+        color: var(--hv-foreground);
+    }
+    .hv-link:active {
+        color: var(--hv-subtle);
+    }
+}

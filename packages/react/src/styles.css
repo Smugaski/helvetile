@@ -1,1 +1,3 @@
 @import './styles/base.css';
+@import './typography/typography.css';
+@import './layout/layout.css';
