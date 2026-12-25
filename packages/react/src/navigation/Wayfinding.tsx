@@ -326,6 +326,8 @@ export interface ExpanderProps
     disabled?: boolean;
     /** Heading level of the header, to fit the page's outline. */
     headingLevel?: 2 | 3 | 4 | 5 | 6;
+    /** Keeps the content while it is closed, so that a form in it keeps what was typed. */
+    keepMounted?: boolean;
 }
 
 /** A header that shows and hides the content under it. */
@@ -339,6 +341,7 @@ export const Expander = forwardRef<HTMLDivElement, ExpanderProps>(function Expan
         onOpenChange,
         disabled,
         headingLevel = 3,
+        keepMounted = false,
         platform: platformProp,
         className,
         children,
@@ -366,7 +369,7 @@ export const Expander = forwardRef<HTMLDivElement, ExpanderProps>(function Expan
                     id={`${id}-header`}
                     className="hv-expander-header"
                     aria-expanded={open}
-                    aria-controls={mounted ? `${id}-body` : undefined}
+                    aria-controls={mounted || keepMounted ? `${id}-body` : undefined}
                     disabled={disabled}
                     onClick={() => setOpen(!open)}
                 >
@@ -378,9 +381,10 @@ export const Expander = forwardRef<HTMLDivElement, ExpanderProps>(function Expan
                     <ChevronDownIcon size={14} className="hv-expander-arrow" />
                 </button>
             </Heading>
-            {mounted && (
+            {(mounted || keepMounted) && (
                 <div
                     ref={body}
+                    hidden={!mounted}
                     id={`${id}-body`}
                     role="group"
                     aria-labelledby={`${id}-header`}

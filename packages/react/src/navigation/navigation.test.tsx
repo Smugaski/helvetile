@@ -222,3 +222,19 @@ it('Stepper can translate the mark of a finished step', () => {
     renderHv(<Stepper steps={[{ label: 'A' }, { label: 'B' }]} active={1} doneLabel="Klaar" />);
     expect(screen.getByRole('img', { name: 'Klaar' })).toBeInTheDocument();
 });
+
+it('Expander with keepMounted hides its content but keeps what was typed', () => {
+    renderHv(
+        <Expander title="More" keepMounted>
+            <input aria-label="note" />
+        </Expander>,
+    );
+    const header = screen.getByRole('button', { name: 'More' });
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(header);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'draft' } });
+    fireEvent.click(header);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(header);
+    expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('draft');
+});

@@ -7,6 +7,7 @@
 - Toasts can carry a button, through `action`.
 - Components no longer crash in test environments without `ResizeObserver` or `scrollIntoView`, such as jsdom.
 - Closing a `Menu` or `Flyout` returns focus to its trigger in Safari too.
+- `Expander` can keep its content while it is closed, with `keepMounted`.
 
 ## 0.1.0
 
