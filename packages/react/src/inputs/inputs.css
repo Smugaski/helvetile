@@ -1,0 +1,571 @@
+@layer hv.components {
+    .hv-field {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        min-inline-size: 0;
+    }
+    .hv-field-label {
+        font-weight: 400;
+        color: var(--hv-foreground);
+    }
+    .hv-field-required {
+        color: var(--hv-error);
+    }
+    .hv-field-description {
+        font-size: var(--hv-type-caption-size);
+        color: var(--hv-subtle);
+    }
+    .hv-field-error {
+        font-size: var(--hv-type-caption-size);
+        color: var(--hv-error);
+    }
+    .hv-field[data-platform='phone'] {
+        gap: 6px;
+    }
+    .hv-field[data-platform='phone'] > .hv-field-label {
+        color: var(--hv-subtle);
+    }
+
+    .hv-input-box {
+        display: flex;
+        align-items: stretch;
+        min-block-size: 32px;
+        background: var(--hv-field-background);
+        color: var(--hv-field-foreground);
+        border: 2px solid var(--hv-field-border);
+    }
+    .hv-input-box:hover {
+        border-color: color-mix(in srgb, var(--hv-field-border) 60%, var(--hv-field-foreground));
+    }
+    .hv-input-box:focus-within {
+        background: #fff;
+        border-color: var(--hv-accent);
+        outline: 1px solid var(--hv-foreground);
+    }
+    .hv-field[data-invalid] .hv-input-box {
+        border-color: var(--hv-error);
+    }
+    .hv-input-box[data-disabled] {
+        background: transparent;
+        color: var(--hv-disabled);
+        border-color: var(--hv-disabled);
+    }
+    .hv-input {
+        flex: 1;
+        min-inline-size: 0;
+        inline-size: 100%;
+        padding: 2px 8px;
+        background: none;
+        border: 0;
+        outline: none;
+        appearance: none;
+    }
+    .hv-input::placeholder {
+        color: var(--hv-field-placeholder);
+        opacity: 1;
+    }
+    .hv-input::-webkit-search-cancel-button {
+        display: none;
+    }
+    .hv-input-box[data-disabled] .hv-input::placeholder {
+        color: inherit;
+    }
+    .hv-textarea {
+        padding-block: 6px;
+        resize: vertical;
+        min-block-size: 60px;
+        display: block;
+    }
+    .hv-textarea[data-grow] {
+        resize: none;
+        overflow: hidden;
+    }
+    .hv-input-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        inline-size: 30px;
+        padding: 0;
+        background: none;
+        border: 0;
+        color: inherit;
+        cursor: pointer;
+    }
+    .hv-input-button:hover {
+        background: #dedede;
+        color: #000;
+    }
+    .hv-input-button:active,
+    .hv-input-button[aria-pressed='true'] {
+        background: #000;
+        color: #fff;
+    }
+    .hv-input-button:focus-visible {
+        outline-color: #000;
+        outline-offset: -4px;
+    }
+    .hv-input-box:not(:focus-within) .hv-input-clear {
+        visibility: hidden;
+    }
+    .hv-input-search {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-input-search:hover {
+        background: var(--hv-accent-hover);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-input-search:focus-visible {
+        outline-color: var(--hv-accent-foreground);
+    }
+    .hv-input-steps {
+        display: flex;
+        flex-direction: column;
+    }
+    .hv-input-steps > .hv-input-button {
+        flex: 1;
+    }
+    .hv-field[data-platform='phone'] .hv-input-box {
+        min-block-size: 44px;
+        border-width: 3px;
+    }
+    .hv-field[data-platform='phone'] .hv-input {
+        font-size: max(16px, var(--hv-type-base-size));
+        padding-inline: 10px;
+    }
+    .hv-field[data-platform='phone'] .hv-input-button {
+        inline-size: 44px;
+    }
+    .hv-field[data-platform='phone'] .hv-input-steps {
+        flex-direction: row-reverse;
+    }
+    .hv-field[data-platform='phone'] .hv-input-steps > .hv-input-button {
+        flex: none;
+    }
+
+    .hv-choice {
+        display: inline-flex;
+        align-items: flex-start;
+        gap: 8px;
+        align-self: flex-start;
+        min-block-size: 32px;
+        padding-block: 5px;
+        cursor: pointer;
+    }
+    .hv-choice:has(:disabled) {
+        cursor: default;
+        color: var(--hv-disabled);
+    }
+    .hv-choice-text {
+        min-inline-size: 0;
+        overflow-wrap: break-word;
+    }
+    .hv-check-box {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+    }
+    .hv-check-input,
+    .hv-radio-input {
+        appearance: none;
+        flex: none;
+        inline-size: 21px;
+        block-size: 21px;
+        margin: 0;
+        background: var(--hv-field-background);
+        border: 2px solid var(--hv-field-border);
+        cursor: inherit;
+    }
+    .hv-choice:hover :is(.hv-check-input, .hv-radio-input):enabled {
+        background: #fff;
+    }
+    .hv-choice:active :is(.hv-check-input, .hv-radio-input):enabled {
+        background: var(--hv-accent);
+    }
+    :is(.hv-check-input, .hv-radio-input):disabled {
+        background: transparent;
+        border-color: var(--hv-disabled);
+    }
+    .hv-check-mark {
+        position: absolute;
+        inset: 3px;
+        color: var(--hv-field-foreground);
+        opacity: 0;
+        pointer-events: none;
+    }
+    .hv-check-input:checked:not(:indeterminate) + .hv-check-mark {
+        opacity: 1;
+    }
+    .hv-check-input:disabled + .hv-check-mark {
+        color: var(--hv-disabled);
+    }
+    .hv-check-input:indeterminate {
+        background-image: linear-gradient(var(--hv-field-foreground) 0 0);
+        background-size: 9px 9px;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+    .hv-radio-input {
+        inline-size: 23px;
+        block-size: 23px;
+        border-radius: 50%;
+        display: grid;
+        place-content: center;
+    }
+    .hv-radio-input::before {
+        content: '';
+        inline-size: 11px;
+        block-size: 11px;
+        border-radius: 50%;
+    }
+    .hv-radio-input:checked::before {
+        background: var(--hv-field-foreground);
+    }
+    .hv-radio-input:checked:disabled::before {
+        background: var(--hv-disabled);
+    }
+    .hv-field[data-invalid] :is(.hv-check-input, .hv-radio-input) {
+        border-color: var(--hv-error);
+    }
+    .hv-radio-group {
+        display: flex;
+        flex-direction: column;
+    }
+    .hv-radio-group[data-orientation='horizontal'] {
+        flex-direction: row;
+        flex-wrap: wrap;
+        column-gap: 24px;
+    }
+    :is(.hv-choice[data-platform='phone'], .hv-field[data-platform='phone'] > .hv-choice) {
+        min-block-size: 48px;
+        padding-block: 11px;
+        gap: 14px;
+        font-size: var(--hv-type-base-size);
+    }
+    :is(.hv-choice[data-platform='phone'], .hv-field[data-platform='phone'] > .hv-choice)
+        :is(.hv-check-input, .hv-radio-input) {
+        inline-size: 26px;
+        block-size: 26px;
+    }
+    .hv-field[data-platform='phone'] > .hv-choice .hv-check-mark {
+        inset: 4px;
+        inline-size: 18px;
+        block-size: 18px;
+    }
+
+    .hv-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 20px;
+        align-self: flex-start;
+        min-block-size: 32px;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .hv-toggle-text {
+        min-inline-size: 45px;
+        font-weight: 600;
+    }
+    .hv-toggle-input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+        margin: 0;
+    }
+    .hv-toggle-track {
+        position: relative;
+        inline-size: 50px;
+        block-size: 19px;
+        border: 2px solid var(--hv-subtle);
+        flex: none;
+    }
+    .hv-toggle-fill {
+        position: absolute;
+        inset: 1px;
+        background: var(--hv-hover);
+    }
+    .hv-toggle-fill::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: 0;
+        background: var(--hv-accent);
+        transition: inline-size calc(100ms * var(--hv-motion));
+    }
+    .hv-toggle-thumb {
+        position: absolute;
+        inset-block: -2px;
+        inset-inline-start: -2px;
+        inline-size: 12px;
+        background: var(--hv-foreground);
+        transition: inset-inline-start calc(100ms * var(--hv-motion));
+    }
+    .hv-toggle-input:checked + .hv-toggle-track .hv-toggle-fill::before {
+        inline-size: 100%;
+    }
+    .hv-toggle-input:checked + .hv-toggle-track .hv-toggle-thumb {
+        inset-inline-start: calc(100% - 10px);
+    }
+    .hv-toggle-input:focus-visible + .hv-toggle-track {
+        outline: 2px solid var(--hv-foreground);
+        outline-offset: 4px;
+    }
+    .hv-toggle:has(:disabled) {
+        cursor: default;
+        color: var(--hv-disabled);
+    }
+    .hv-toggle-input:disabled + .hv-toggle-track {
+        opacity: 0.4;
+    }
+    .hv-field[data-platform='phone'] > .hv-toggle {
+        inline-size: 100%;
+        justify-content: space-between;
+        min-block-size: 48px;
+    }
+    .hv-field[data-platform='phone'] .hv-toggle-text {
+        font-size: var(--hv-type-title-size);
+        font-weight: 300;
+    }
+    .hv-field[data-platform='phone'] .hv-toggle-track {
+        inline-size: 84px;
+        block-size: 32px;
+        border-width: 3px;
+        border-color: var(--hv-foreground);
+    }
+    .hv-field[data-platform='phone'] .hv-toggle-fill {
+        inset: 3px;
+    }
+    .hv-field[data-platform='phone'] .hv-toggle-thumb {
+        inline-size: 18px;
+        inset-block: -5px;
+        inset-inline-start: -3px;
+        border-inline: 3px solid var(--hv-background);
+        box-sizing: content-box;
+    }
+    .hv-field[data-platform='phone'] .hv-toggle-input:checked + .hv-toggle-track .hv-toggle-thumb {
+        inset-inline-start: calc(100% - 21px);
+    }
+
+    .hv-rating {
+        display: inline-flex;
+        align-self: flex-start;
+    }
+    .hv-star {
+        position: relative;
+        display: inline-block;
+        padding: 2px;
+        line-height: 0;
+    }
+    label.hv-star {
+        cursor: pointer;
+    }
+    .hv-star-empty {
+        color: color-mix(in srgb, var(--hv-foreground) 38%, var(--hv-background));
+    }
+    .hv-star-fill {
+        position: absolute;
+        inset-block: 2px;
+        inset-inline-start: 2px;
+        overflow: hidden;
+        color: var(--hv-accent-text);
+        max-inline-size: 28px;
+    }
+    .hv-rating[data-hover] .hv-star-fill {
+        color: var(--hv-foreground);
+    }
+    .hv-star:has(:focus-visible) {
+        outline: 2px solid var(--hv-foreground);
+    }
+    .hv-star:has(:disabled) {
+        opacity: 0.4;
+        cursor: default;
+    }
+    .hv-field[data-platform='phone'] label.hv-star {
+        padding: 8px;
+    }
+    .hv-field[data-platform='phone'] label.hv-star .hv-star-fill {
+        inset-block: 8px;
+        inset-inline-start: 8px;
+    }
+
+    .hv-slider {
+        position: relative;
+        display: block;
+        --hv-track: 11px;
+        --hv-thumb: 11px;
+    }
+    .hv-slider-input {
+        appearance: none;
+        display: block;
+        inline-size: 100%;
+        block-size: 32px;
+        padding: 0;
+        background: none;
+        cursor: pointer;
+    }
+    .hv-slider-input::-webkit-slider-runnable-track {
+        block-size: var(--hv-track);
+        background:
+            linear-gradient(var(--hv-accent-text) 0 0) no-repeat 0 / calc(var(--hv-part) * 100%)
+                100%,
+            color-mix(in srgb, var(--hv-foreground) 22%, transparent);
+    }
+    [dir='rtl'] .hv-slider-input::-webkit-slider-runnable-track {
+        background-position: 100%;
+    }
+    .hv-slider-input::-moz-range-track {
+        block-size: var(--hv-track);
+        background: color-mix(in srgb, var(--hv-foreground) 22%, transparent);
+    }
+    .hv-slider-input::-moz-range-progress {
+        block-size: var(--hv-track);
+        background: var(--hv-accent-text);
+    }
+    .hv-slider-input::-webkit-slider-thumb {
+        appearance: none;
+        inline-size: var(--hv-thumb);
+        block-size: var(--hv-track);
+        border: 0;
+        border-radius: 0;
+        background: var(--hv-foreground);
+    }
+    .hv-slider-input::-moz-range-thumb {
+        inline-size: var(--hv-thumb);
+        block-size: var(--hv-track);
+        border: 0;
+        border-radius: 0;
+        background: var(--hv-foreground);
+    }
+    .hv-slider-input:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+    .hv-slider-value {
+        position: absolute;
+        inset-block-end: 100%;
+        inset-inline-start: calc(var(--hv-part) * (100% - var(--hv-thumb)) + var(--hv-thumb) / 2);
+        translate: -50% 0;
+        padding: 4px 10px;
+        background: var(--hv-surface);
+        border: 2px solid var(--hv-border);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity calc(100ms * var(--hv-motion));
+        white-space: nowrap;
+    }
+    [dir='rtl'] .hv-slider-value {
+        translate: 50% 0;
+    }
+    .hv-slider-input:is(:active, :focus-visible) + .hv-slider-value {
+        opacity: 1;
+    }
+    .hv-slider[data-orientation='vertical'] {
+        block-size: 200px;
+        inline-size: 32px;
+    }
+    .hv-slider[data-orientation='vertical'] .hv-slider-input {
+        writing-mode: vertical-lr;
+        direction: rtl;
+        height: 200px;
+        width: 32px;
+    }
+    .hv-slider[data-orientation='vertical'] .hv-slider-input::-webkit-slider-runnable-track {
+        background-size: 100% calc(var(--hv-part) * 100%);
+        background-position: 0 100%;
+    }
+    .hv-slider[data-orientation='vertical'] .hv-slider-value {
+        inset-inline-start: 100%;
+        inset-block-end: calc(var(--hv-part) * 100%);
+        translate: 6px 50%;
+    }
+    .hv-field[data-platform='phone'] .hv-slider {
+        --hv-track: 10px;
+        --hv-thumb: 11px;
+    }
+    .hv-field[data-platform='phone'] .hv-slider-input {
+        block-size: 44px;
+    }
+    .hv-field[data-platform='phone'] .hv-slider-input::-webkit-slider-thumb {
+        block-size: 22px;
+        margin-block-start: -6px;
+    }
+    .hv-field[data-platform='phone'] .hv-slider-input::-moz-range-thumb {
+        block-size: 22px;
+    }
+
+    .hv-file {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        min-block-size: 32px;
+    }
+    .hv-file-input {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 1;
+    }
+    .hv-file-name {
+        flex: 1;
+        min-inline-size: 0;
+        padding: 4px 8px;
+        border: 2px solid var(--hv-border);
+        border-inline-end: 0;
+        color: var(--hv-subtle);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .hv-file-button {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 18px;
+        border: 2px solid var(--hv-foreground);
+        font-weight: 600;
+    }
+    .hv-file:hover .hv-file-button {
+        background: var(--hv-hover);
+    }
+    .hv-file:active .hv-file-button,
+    .hv-file[data-over] .hv-file-button {
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+    }
+    .hv-file-input:focus-visible ~ .hv-file-button {
+        outline: 2px solid var(--hv-foreground);
+        outline-offset: 2px;
+    }
+    .hv-file[data-disabled] {
+        opacity: 0.4;
+    }
+    .hv-field[data-platform='phone'] .hv-file {
+        min-block-size: 44px;
+    }
+    .hv-field[data-platform='phone'] :is(.hv-file-name, .hv-file-button) {
+        align-content: center;
+    }
+    @media (forced-colors: active) {
+        .hv-toggle-thumb,
+        .hv-radio-input:checked::before {
+            background: ButtonText;
+        }
+        .hv-toggle-fill::before {
+            background: Highlight;
+        }
+        .hv-input-box,
+        .hv-check-input,
+        .hv-radio-input {
+            border-color: ButtonText;
+        }
+        .hv-slider-input {
+            appearance: auto;
+        }
+    }
+}

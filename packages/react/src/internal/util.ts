@@ -22,8 +22,7 @@ export interface BaseProps {
  * @param parts - Class names or falsy values.
  * @returns One class string.
  */
-export const cx = (...parts: (string | false | null | undefined)[]) =>
-    parts.filter(Boolean).join(' ');
+export const cx = (...parts: unknown[]) => parts.filter(Boolean).join(' ');
 /**
  * Limits a number to a range.
  *

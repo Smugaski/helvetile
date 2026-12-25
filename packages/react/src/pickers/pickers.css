@@ -1,0 +1,389 @@
+@layer hv.components {
+    .hv-select {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        inline-size: 100%;
+        min-inline-size: 80px;
+        min-block-size: 32px;
+        padding: 4px 8px;
+        text-align: start;
+        background: var(--hv-field-background);
+        color: var(--hv-field-foreground);
+        border: 2px solid var(--hv-field-border);
+        cursor: pointer;
+    }
+    .hv-select:hover {
+        background: #fff;
+    }
+    .hv-select[data-open] {
+        border-color: var(--hv-accent);
+        background: #fff;
+    }
+    .hv-field[data-invalid] .hv-select {
+        border-color: var(--hv-error);
+    }
+    .hv-select:disabled {
+        background: transparent;
+        color: var(--hv-disabled);
+        border-color: var(--hv-disabled);
+        cursor: default;
+    }
+    .hv-select-text {
+        flex: 1;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .hv-select-text[data-placeholder] {
+        color: var(--hv-field-placeholder);
+    }
+    .hv-select:disabled .hv-select-text {
+        color: inherit;
+    }
+    .hv-field[data-platform='phone'] .hv-select {
+        min-block-size: 44px;
+        padding-inline: 10px;
+        background: transparent;
+        color: var(--hv-foreground);
+        border: 2.25px solid var(--hv-foreground);
+        font-size: var(--hv-type-base-size);
+    }
+    .hv-field[data-platform='phone'] .hv-select:disabled {
+        color: var(--hv-disabled);
+        border-color: var(--hv-disabled);
+    }
+    .hv-field[data-platform='phone'] .hv-select-text[data-placeholder] {
+        color: var(--hv-subtle);
+    }
+    .hv-field[data-platform='phone'] .hv-select-arrow {
+        display: none;
+    }
+    .hv-field[data-platform='phone'] .hv-select[data-replaced] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .hv-select-popup {
+        z-index: 1008;
+        max-block-size: min(420px, calc(100vh - 10px));
+        max-inline-size: calc(100vw - 10px);
+        overflow: auto;
+        background: #fff;
+        color: #000;
+        border: 2px solid var(--hv-accent);
+    }
+    .hv-listbox {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        outline: none;
+    }
+    .hv-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-block-size: 36px;
+        padding: 6px 10px;
+        cursor: pointer;
+    }
+    .hv-option[data-active] {
+        background: #dedede;
+    }
+    .hv-option[aria-selected='true'] {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-option[aria-selected='true'][data-active] {
+        background: var(--hv-accent-hover);
+        outline: 2px solid currentColor;
+        outline-offset: -4px;
+    }
+    .hv-option[aria-disabled] {
+        opacity: 0.45;
+        cursor: default;
+    }
+    .hv-option-text {
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+    .hv-option-text small {
+        font-size: var(--hv-type-caption-size);
+        opacity: 0.85;
+    }
+    .hv-option-check {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        inline-size: 20px;
+        block-size: 20px;
+        border: 2px solid currentColor;
+    }
+    .hv-listbox-inline {
+        background: #fff;
+        color: #000;
+        border: 3px solid var(--hv-accent);
+    }
+    :is(.hv-listbox-inline, .hv-listbox-page, .hv-suggest-inline) .hv-option {
+        min-block-size: 52px;
+        font-size: var(--hv-type-base-size);
+        padding-inline: 12px;
+    }
+    :is(.hv-listbox-inline, .hv-listbox-page) .hv-option[aria-selected='true'] {
+        background: none;
+        color: var(--hv-option-accent, var(--hv-accent-text));
+        font-weight: 600;
+    }
+    .hv-listbox-inline .hv-option[aria-selected='true'] {
+        color: inherit;
+        box-shadow: none;
+        border-inline-start: 6px solid var(--hv-accent);
+    }
+    .hv-listbox-page .hv-option[data-active],
+    .hv-listbox-page .hv-option[aria-selected='true'][data-active] {
+        background: none;
+        outline: none;
+    }
+    .hv-listbox-page:focus-visible .hv-option[data-active] {
+        outline: 2px solid var(--hv-foreground);
+        outline-offset: -2px;
+    }
+    .hv-suggest {
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+    }
+    .hv-suggest-inline {
+        background: #fff;
+        color: #000;
+        border: 3px solid var(--hv-accent);
+        border-block-start: 0;
+        max-block-size: 270px;
+        overflow: auto;
+    }
+
+    .hv-date-columns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .hv-date-day {
+        inline-size: 80px;
+    }
+    .hv-date-month {
+        inline-size: 140px;
+    }
+    .hv-date-year {
+        inline-size: 100px;
+    }
+    .hv-time-part {
+        inline-size: 80px;
+    }
+
+    .hv-picker-page {
+        display: flex;
+        flex-direction: column;
+        inline-size: 100%;
+        block-size: 100%;
+        background: var(--hv-background);
+        color: var(--hv-foreground);
+    }
+    .hv-picker-title {
+        padding: 18px 18px 8px;
+        font-weight: 600;
+        font-size: var(--hv-type-subtitle-size);
+        text-transform: uppercase;
+    }
+    .hv-listbox-page {
+        flex: 1;
+        overflow: auto;
+        padding: 0 6px 24px;
+    }
+    .hv-listbox-page .hv-option {
+        min-block-size: 60px;
+        font-size: var(--hv-type-title-size);
+        font-weight: 300;
+    }
+    .hv-picker-bar {
+        display: flex;
+        justify-content: center;
+        gap: 28px;
+        padding: 10px;
+        background: var(--hv-chrome);
+    }
+    .hv-wheels {
+        flex: 1;
+        min-block-size: 0;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        overflow: hidden;
+        padding-inline: 18px;
+    }
+    .hv-wheel {
+        position: relative;
+        flex: 0 1 110px;
+        block-size: 100%;
+        overflow: hidden;
+        cursor: grab;
+        user-select: none;
+        -webkit-user-select: none;
+        outline-offset: -2px !important;
+    }
+    .hv-wheel-strip {
+        position: absolute;
+        inset: 0;
+        transition: transform calc(200ms * var(--hv-motion)) var(--hv-curve);
+    }
+    .hv-wheel[data-moving] .hv-wheel-strip {
+        transition: none;
+    }
+    .hv-wheel-tile {
+        position: absolute;
+        inset-inline: 0;
+        block-size: 90px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 6px 8px;
+        border: 2.25px solid var(--hv-border);
+        color: var(--hv-subtle);
+        overflow: hidden;
+        line-height: 1.1;
+    }
+    .hv-wheel-tile span {
+        font-size: 32px;
+        font-weight: 600;
+    }
+    .hv-wheel-tile small {
+        font-size: 12px;
+        white-space: nowrap;
+    }
+    .hv-wheel-tile[data-selected] {
+        background: var(--hv-accent);
+        border-color: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+
+    .hv-calendar {
+        inline-size: min(100%, 308px);
+    }
+    .hv-calendar-header {
+        display: flex;
+        align-items: center;
+    }
+    .hv-calendar-title {
+        flex: 1;
+        text-align: center;
+        font-weight: 600;
+    }
+    .hv-calendar-turn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 44px;
+        block-size: 40px;
+        padding: 0;
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+    .hv-calendar-turn:hover {
+        background: var(--hv-hover);
+    }
+    .hv-calendar-turn:active {
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+    }
+    .hv-calendar-turn:disabled {
+        color: var(--hv-disabled);
+        background: none;
+        cursor: default;
+    }
+    [dir='rtl'] .hv-calendar-turn svg {
+        scale: -1 1;
+    }
+    .hv-calendar-grid {
+        inline-size: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+    .hv-calendar-grid th {
+        padding: 6px 0;
+        font-size: var(--hv-type-caption-size);
+        font-weight: 400;
+        color: var(--hv-subtle);
+    }
+    .hv-calendar-grid td {
+        padding: 1px;
+    }
+    .hv-calendar-day {
+        inline-size: 100%;
+        aspect-ratio: 1;
+        padding: 0;
+        background: none;
+        border: 2px solid transparent;
+        cursor: pointer;
+    }
+    .hv-calendar-day[data-other] {
+        color: var(--hv-subtle);
+    }
+    .hv-calendar-day:hover {
+        border-color: var(--hv-border);
+    }
+    .hv-calendar-day[aria-current] {
+        border-color: var(--hv-accent-text);
+        color: var(--hv-accent-text);
+        font-weight: 600;
+    }
+    .hv-calendar-day[data-selected] {
+        background: var(--hv-accent);
+        border-color: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-calendar-day[aria-disabled] {
+        color: var(--hv-disabled);
+        text-decoration: line-through;
+        cursor: default;
+        border-color: transparent;
+    }
+    .hv-calendar-day:focus-visible {
+        outline-offset: 0;
+    }
+    .hv-calendar[data-platform='phone'] {
+        inline-size: 100%;
+    }
+    .hv-calendar[data-platform='phone'] .hv-calendar-title {
+        font-size: var(--hv-type-title-size);
+        font-weight: 300;
+        text-transform: lowercase;
+    }
+    .hv-calendar[data-platform='phone'] .hv-calendar-day {
+        font-size: var(--hv-type-base-size);
+        text-align: start;
+        align-content: end;
+        padding: 4px 6px;
+        background: var(--hv-hover);
+    }
+    .hv-calendar[data-platform='phone'] .hv-calendar-day[data-other] {
+        background: none;
+    }
+    .hv-calendar[data-platform='phone'] .hv-calendar-day[data-selected] {
+        background: var(--hv-accent);
+    }
+    @media (forced-colors: active) {
+        .hv-option[data-active],
+        .hv-option[aria-selected='true'],
+        .hv-calendar-day[data-selected],
+        .hv-wheel-tile[data-selected] {
+            background: Highlight;
+            color: HighlightText;
+            forced-color-adjust: none;
+        }
+    }
+}
