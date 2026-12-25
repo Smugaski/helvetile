@@ -21,6 +21,14 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Ba
     icon?: ReactNode;
     /** Fills the available width. */
     block?: boolean;
+    /** Makes it a link that looks like a button. Mark the current one with `aria-current`. */
+    href?: string;
+    /** Where the link opens. */
+    target?: string;
+    /** Relationship of the link's page to this one. */
+    rel?: string;
+    /** Saves the link's file instead of opening it, under this name if there is one. */
+    download?: string | boolean;
 }
 
 /** Starts an action. Bordered and flat; it inverts when pressed, and tilts on phones. */
@@ -35,6 +43,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         children,
         onClick,
         type = 'button',
+        href,
+        target,
+        rel,
+        download,
         ...rest
     } = useComponentProps('Button', props);
     const platform = usePlatform(platformProp);
@@ -44,12 +56,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
             e.stopPropagation();
         } else onClick?.(e);
     };
+    const link = href !== undefined && !rest.disabled;
+    // Both elements take the attributes used here, so one type is enough.
+    const Element = (link ? 'a' : 'button') as 'button';
     return (
-        <button
+        <Element
             {...rest}
             {...chain(tiltHandlers(platform === 'phone' && !loading), rest)}
+            {...(link ? { href, target, rel, download } : { type })}
             ref={ref}
-            type={type}
             onClick={press}
             aria-busy={loading || undefined}
             aria-disabled={loading || rest['aria-disabled'] || undefined}
@@ -62,7 +77,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
             {children !== undefined && children !== null && (
                 <span className="hv-button-text">{children}</span>
             )}
-        </button>
+        </Element>
     );
 });
 
@@ -112,7 +127,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 );
 
 /** Props for {@link ToggleButton}. */
-export interface ToggleButtonProps extends Omit<ButtonProps, 'onChange' | 'variant' | 'loading'> {
+export interface ToggleButtonProps extends Omit<
+    ButtonProps,
+    'onChange' | 'variant' | 'loading' | 'href' | 'target' | 'rel' | 'download'
+> {
     /** Whether it is on, when you control it. */
     pressed?: boolean;
     /** Whether it starts on. */

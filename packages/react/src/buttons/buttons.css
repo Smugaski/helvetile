@@ -30,6 +30,7 @@
         background: var(--hv-hover);
     }
     .hv-button:active,
+    .hv-button[aria-current]:not([aria-current='false']),
     .hv-toggle-button[aria-pressed='true'] {
         background: var(--hv-foreground);
         color: var(--hv-background);
@@ -82,13 +83,18 @@
         inset: -5px 0;
     }
     .hv-button[data-platform='phone']:active:not(:disabled),
+    .hv-button[data-platform='phone'][aria-current]:not([aria-current='false']),
     .hv-toggle-button[data-platform='phone'][aria-pressed='true'] {
         background: var(--hv-accent);
         border-color: var(--hv-foreground);
         color: var(--hv-accent-foreground);
     }
     @media (hover: none) {
-        .hv-button[data-variant='standard']:hover:not(:active, [aria-pressed='true']) {
+        .hv-button[data-variant='standard']:hover:not(
+                :active,
+                [aria-pressed='true'],
+                [aria-current]
+            ) {
             background: transparent;
         }
     }

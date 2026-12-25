@@ -248,6 +248,19 @@
     button.hv-toast-text {
         cursor: pointer;
     }
+    .hv-toast-action {
+        flex: none;
+    }
+    /* The toast is a block of accent colour, so its button takes the toast's text colour. */
+    .hv-toast-action .hv-button {
+        background: transparent;
+        color: var(--hv-accent-foreground);
+        border-color: var(--hv-accent-foreground);
+    }
+    .hv-toast-action .hv-button:is(:hover, :active) {
+        background: var(--hv-accent-foreground);
+        color: var(--hv-accent);
+    }
     .hv-toast .hv-close {
         align-self: flex-start;
         margin: 4px;

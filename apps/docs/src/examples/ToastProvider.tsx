@@ -23,6 +23,18 @@ export function Basic() {
             >
                 Error
             </Button>
+            <Button
+                onClick={() =>
+                    toast.show({
+                        title: 'Photo deleted',
+                        action: (
+                            <Button onClick={() => toast.show({ title: 'Restored' })}>Undo</Button>
+                        ),
+                    })
+                }
+            >
+                With an action
+            </Button>
         </Stack>
     );
 }

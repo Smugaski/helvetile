@@ -114,6 +114,8 @@ export interface ToastOptions {
     duration?: number;
     /** Called when the toast is pressed. */
     onClick?: () => void;
+    /** A button after the text, such as "Undo". */
+    action?: ReactNode;
 }
 interface ToastItem extends ToastOptions {
     id: number;
@@ -225,7 +227,7 @@ function ToastView({
     dismiss: (id: number) => void;
     remove: (id: number) => void;
 }) {
-    const { id, title, message, icon, severity, duration = 7000, onClick, open } = toast;
+    const { id, title, message, icon, severity, duration = 7000, onClick, action, open } = toast;
     const ref = useRef<HTMLDivElement>(null);
     const [paused, setPaused] = useState(false);
     const left = useRef(duration);
@@ -301,6 +303,7 @@ function ToastView({
             ) : (
                 <div className="hv-toast-text">{body}</div>
             )}
+            {action && <span className="hv-toast-action">{action}</span>}
             <button
                 type="button"
                 className="hv-close"

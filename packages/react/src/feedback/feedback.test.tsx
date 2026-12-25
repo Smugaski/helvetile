@@ -2,6 +2,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import {
     Badge,
+    Button,
     MessageBar,
     ProgressBar,
     ProgressRing,
@@ -146,4 +147,23 @@ it('message texts can be translated', () => {
     expect(screen.getByRole('button', { name: 'Sluit Schijf vol' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Let op' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Fout' })).toBeInTheDocument();
+});
+
+it('a toast can carry an action', () => {
+    let toast!: ToastApi;
+    const Grab = () => {
+        toast = useToast();
+        return null;
+    };
+    renderHv(
+        <ToastProvider>
+            <Grab />
+        </ToastProvider>,
+    );
+    const undo = vi.fn();
+    act(() => void toast.show({ title: 'Deleted', action: <Button onClick={undo}>Undo</Button> }));
+    const button = screen.getByRole('button', { name: 'Undo' });
+    expect(button.closest('.hv-toast')).not.toBeNull();
+    fireEvent.click(button);
+    expect(undo).toHaveBeenCalledOnce();
 });

@@ -28,6 +28,18 @@ export function Loading() {
     );
 }
 
+/** Link that looks like a button. Mark the current one with `aria-current`. */
+export function AsLink() {
+    return (
+        <Stack direction="row" gap={2} wrap>
+            <Button href="#week" aria-current="page">
+                Week
+            </Button>
+            <Button href="#month">Month</Button>
+        </Stack>
+    );
+}
+
 /** Link that looks like Metro's hyperlink button. */
 export function Hyperlink() {
     return <HyperlinkButton href="https://github.com">Privacy statement</HyperlinkButton>;

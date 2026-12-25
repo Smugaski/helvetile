@@ -15,6 +15,7 @@ import { itBehavesLikeAComponent, renderHv } from '../test/harness.js';
 
 itBehavesLikeAComponent('Button', <Button icon={<AddIcon />}>Save</Button>);
 itBehavesLikeAComponent('Button loading', <Button loading>Save</Button>);
+itBehavesLikeAComponent('Button link', <Button href="#">Sign in</Button>);
 itBehavesLikeAComponent(
     'IconButton',
     <IconButton label="Add">
@@ -78,4 +79,30 @@ it('SplitButton keeps its two actions apart', async () => {
     expect(screen.queryByRole('menu')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(main).toHaveBeenCalledOnce();
+});
+
+it('Button with an address is a link, and can be the current one', async () => {
+    const user = userEvent.setup();
+    const click = vi.fn((e: React.MouseEvent) => e.preventDefault());
+    renderHv(
+        <Button href="/inbox" aria-current="page" onClick={click}>
+            Inbox
+        </Button>,
+    );
+    const link = screen.getByRole('link', { name: 'Inbox' });
+    expect(link).toHaveAttribute('href', '/inbox');
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).not.toHaveAttribute('type');
+    await user.click(link);
+    expect(click).toHaveBeenCalledOnce();
+});
+
+it('Button that is disabled does not become a link', () => {
+    renderHv(
+        <Button href="/inbox" disabled>
+            Inbox
+        </Button>,
+    );
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Inbox' })).toBeDisabled();
 });
