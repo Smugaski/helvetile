@@ -151,3 +151,14 @@ export function observeSize(el: Element | null, changed: () => void): () => void
     observer.observe(el);
     return () => observer.disconnect();
 }
+
+/**
+ * Focuses a clicked control. Safari does not do it by itself, and overlays return focus to the
+ * control that had it when they opened.
+ *
+ * @param e - The click.
+ */
+export function focusClicked(e: { currentTarget: EventTarget & Element }) {
+    const el = e.currentTarget as HTMLElement;
+    if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+}

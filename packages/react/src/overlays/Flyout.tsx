@@ -1,8 +1,15 @@
 'use client';
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    type MouseEvent,
+    type PointerEvent,
+    type ReactNode,
+} from 'react';
 import type { Placement } from '../internal/position.js';
 import { useTrigger, type TriggerElement } from '../internal/trigger.js';
-import { cx, useControlled, useDomId, type BaseProps } from '../internal/util.js';
+import { cx, focusClicked, useControlled, useDomId, type BaseProps } from '../internal/util.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
 import { Popup } from './base.js';
 
@@ -50,7 +57,10 @@ export function Flyout(props: FlyoutProps) {
             'aria-haspopup': 'dialog',
             'aria-expanded': open,
             'aria-controls': open ? id : undefined,
-            onClick: () => setOpen(!open),
+            onClick: (e: MouseEvent) => {
+                focusClicked(e);
+                setOpen(!open);
+            },
         },
         anchor,
     );

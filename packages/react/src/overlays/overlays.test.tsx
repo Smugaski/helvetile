@@ -168,6 +168,29 @@ describe('Menu', () => {
     });
 });
 
+it('Menu and Flyout give focus back to a trigger that the click itself did not focus', () => {
+    // Safari does not focus a button on click, and neither does fireEvent.
+    renderHv(
+        <>
+            <Menu trigger={<Button>menu</Button>}>
+                <MenuItem>one</MenuItem>
+            </Menu>
+            <Flyout trigger={<Button>flyout</Button>} label="More">
+                <Button>two</Button>
+            </Flyout>
+        </>,
+    );
+    for (const [name, inside] of [
+        ['menu', 'menuitem'],
+        ['flyout', 'dialog'],
+    ] as const) {
+        const trigger = screen.getByRole('button', { name });
+        fireEvent.click(trigger);
+        fireEvent.keyDown(screen.getByRole(inside), { key: 'Escape' });
+        expect(document.activeElement).toBe(trigger);
+    }
+});
+
 it('Tooltip describes its control on focus and Escape hides it', async () => {
     const user = userEvent.setup();
     const matches = Element.prototype.matches;

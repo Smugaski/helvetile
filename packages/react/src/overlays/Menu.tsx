@@ -20,6 +20,7 @@ import { useRovingFocus } from '../internal/roving.js';
 import { useTrigger, type TriggerElement } from '../internal/trigger.js';
 import {
     cx,
+    focusClicked,
     on,
     useControlled,
     useDomId,
@@ -165,7 +166,10 @@ export function Menu(props: MenuProps) {
             'aria-haspopup': 'menu',
             'aria-expanded': open,
             'aria-controls': open ? id : undefined,
-            onClick: () => setOpen(!open),
+            onClick: (e: MouseEvent) => {
+                focusClicked(e);
+                setOpen(!open);
+            },
             onKeyDown: (e: KeyboardEvent) => {
                 if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                     e.preventDefault();
