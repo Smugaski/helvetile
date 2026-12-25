@@ -52,14 +52,14 @@ Below 640 pixels everything takes its phone form. Force one with `platform`, on 
 
 ## Documentation
 
-The documentation site is in `apps/docs`. Run it with:
+Read it at **[smugaski.github.io/helvetile](https://smugaski.github.io/helvetile/)**. It has live examples in both forms, props, keyboard support and guides for every component.
+
+The site is in `apps/docs`. To run it yourself:
 
 ```sh
 npm install
 npm run dev
 ```
-
-It has live examples in both forms, props, keyboard support and guides for every component.
 
 ## Licence
 

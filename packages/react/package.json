@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "description": "Accessible React components in Microsoft's Metro design language, with Windows 8.1 and Windows Phone forms.",
   "license": "Apache-2.0",
+  "homepage": "https://smugaski.github.io/helvetile/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Smugaski/helvetile.git",
+    "directory": "packages/react"
+  },
+  "bugs": "https://github.com/Smugaski/helvetile/issues",
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -35,6 +42,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
+    "prepack": "npm run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
