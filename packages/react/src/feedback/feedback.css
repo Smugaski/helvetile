@@ -1,0 +1,308 @@
+@layer hv.components {
+    .hv-progress {
+        position: relative;
+        inline-size: 100%;
+        min-inline-size: 100px;
+        block-size: 6px;
+        background: var(--hv-hover);
+        overflow: hidden;
+        color: var(--hv-accent-text);
+    }
+    .hv-progress[data-indeterminate] {
+        background: none;
+        block-size: 4px;
+    }
+    .hv-progress-fill {
+        block-size: 100%;
+        background: currentColor;
+        transition: inline-size calc(250ms * var(--hv-motion)) var(--hv-curve);
+    }
+    .hv-progress[data-status='paused'] {
+        opacity: 0.5;
+    }
+    .hv-progress[data-status='error'] {
+        color: var(--hv-error);
+    }
+    .hv-progress-dot {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: 4px;
+        background: currentColor;
+        opacity: 0;
+        animation: hv-dots 4s infinite;
+        animation-delay: calc(var(--i) * 170ms);
+    }
+    @keyframes hv-dots {
+        0% {
+            inset-inline-start: 0;
+            opacity: 0;
+            animation-timing-function: cubic-bezier(0, 0.6, 0.6, 1);
+        }
+        1% {
+            opacity: 1;
+        }
+        30% {
+            inset-inline-start: 40%;
+            animation-timing-function: linear;
+        }
+        55% {
+            inset-inline-start: 60%;
+            animation-timing-function: cubic-bezier(0.4, 0, 1, 0.4);
+        }
+        79% {
+            opacity: 1;
+        }
+        80%,
+        100% {
+            inset-inline-start: 100%;
+            opacity: 0;
+        }
+    }
+    .hv-ring {
+        position: relative;
+        display: inline-block;
+        vertical-align: middle;
+        color: var(--hv-accent-text);
+    }
+    .hv-ring > i {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        animation: hv-orbit 4.4s infinite;
+        animation-delay: calc(var(--i) * 170ms);
+    }
+    .hv-ring > i::before {
+        content: '';
+        display: block;
+        margin-inline: auto;
+        inline-size: 12%;
+        block-size: 12%;
+        min-inline-size: 3px;
+        min-block-size: 3px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    @keyframes hv-orbit {
+        0% {
+            transform: rotate(225deg);
+            opacity: 1;
+            animation-timing-function: ease-out;
+        }
+        7% {
+            transform: rotate(345deg);
+            animation-timing-function: linear;
+        }
+        30% {
+            transform: rotate(455deg);
+            animation-timing-function: ease-in-out;
+        }
+        39% {
+            transform: rotate(690deg);
+            animation-timing-function: linear;
+        }
+        70% {
+            transform: rotate(815deg);
+            opacity: 1;
+            animation-timing-function: ease-out;
+        }
+        75% {
+            transform: rotate(945deg);
+            opacity: 0;
+        }
+        100% {
+            transform: rotate(945deg);
+            opacity: 0;
+        }
+    }
+    .hv-skeleton {
+        background: var(--hv-hover);
+        animation: hv-pulse 2s infinite ease-in-out;
+    }
+    @keyframes hv-pulse {
+        50% {
+            opacity: 0.45;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .hv-progress-dot {
+            animation: none !important;
+            opacity: 1;
+            inset-inline-start: calc(42% + var(--i) * 4%);
+        }
+        .hv-ring > i {
+            animation: none !important;
+            opacity: 1;
+            transform: rotate(calc(var(--i) * 72deg));
+        }
+    }
+
+    .hv-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        inline-size: 32px;
+        block-size: 32px;
+        padding: 0;
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+    .hv-close:hover {
+        background: var(--hv-hover);
+    }
+    .hv-close:active {
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+    }
+    [data-platform='phone'] > .hv-close {
+        inline-size: 44px;
+        block-size: 44px;
+    }
+
+    .hv-message-bar {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px 16px;
+        background: var(--hv-surface);
+        border: 0 solid var(--hv-sev);
+        border-inline-start-width: 6px;
+        outline: 1px solid var(--hv-border);
+        outline-offset: -1px;
+        --hv-sev: var(--hv-accent-text);
+    }
+    .hv-message-bar[data-severity='success'] {
+        --hv-sev: var(--hv-success);
+    }
+    .hv-message-bar[data-severity='warning'] {
+        --hv-sev: var(--hv-warning);
+    }
+    .hv-message-bar[data-severity='error'] {
+        --hv-sev: var(--hv-error);
+    }
+    .hv-message-icon {
+        color: var(--hv-sev);
+    }
+    .hv-message-text {
+        flex: 1;
+        min-inline-size: 0;
+        overflow-wrap: break-word;
+    }
+    .hv-message-text strong,
+    .hv-toast-text strong {
+        font-weight: 600;
+    }
+    .hv-message-bar .hv-close {
+        margin: -6px -8px;
+    }
+    .hv-message-bar[data-platform='phone'] {
+        flex-wrap: wrap;
+    }
+    .hv-message-bar[data-platform='phone'] .hv-message-actions {
+        order: 1;
+        flex-basis: 100%;
+    }
+
+    .hv-toasts {
+        position: fixed;
+        z-index: 1200;
+        inset-block-start: 20px;
+        inset-inline-end: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        inline-size: min(390px, 100vw);
+    }
+    .hv-toast {
+        display: flex;
+        align-items: center;
+        min-block-size: 90px;
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+        outline: 1px solid var(--hv-accent-foreground);
+        outline-offset: -1px;
+    }
+    .hv-toast-icon {
+        padding-inline-start: 18px;
+        display: inline-flex;
+    }
+    .hv-toast-icon svg {
+        inline-size: 28px;
+        block-size: 28px;
+    }
+    .hv-toast-text {
+        flex: 1;
+        min-inline-size: 0;
+        display: flex;
+        flex-direction: column;
+        align-self: stretch;
+        justify-content: center;
+        padding: 14px 18px;
+        text-align: start;
+        background: none;
+        border: 0;
+        overflow-wrap: break-word;
+    }
+    button.hv-toast-text {
+        cursor: pointer;
+    }
+    .hv-toast .hv-close {
+        align-self: flex-start;
+        margin: 4px;
+    }
+    .hv-toast :focus-visible {
+        outline-color: var(--hv-accent-foreground);
+        outline-offset: -4px;
+    }
+    .hv-toasts[data-platform='phone'] {
+        inset: 0 0 auto;
+        inline-size: 100%;
+        gap: 0;
+    }
+    .hv-toast[data-platform='phone'] {
+        min-block-size: 56px;
+        outline: 0;
+    }
+    .hv-toast[data-platform='phone'] .hv-toast-text {
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        flex-wrap: wrap;
+        column-gap: 12px;
+        padding: 10px 18px;
+    }
+
+    .hv-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 20px;
+        block-size: 20px;
+        padding-inline: 5px;
+        font-size: var(--hv-type-caption-size);
+        font-weight: 600;
+        line-height: 1;
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-badge svg {
+        inline-size: 12px;
+        block-size: 12px;
+    }
+    @media (forced-colors: active) {
+        .hv-progress {
+            outline: 1px solid;
+        }
+        .hv-progress-fill,
+        .hv-progress-dot,
+        .hv-ring > i::before {
+            background: Highlight;
+        }
+        .hv-toast,
+        .hv-badge {
+            border: 1px solid;
+        }
+    }
+}

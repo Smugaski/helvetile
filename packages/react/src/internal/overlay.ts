@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { useEvent, useIsoLayoutEffect } from './util.js';
 
 type ElRef = RefObject<Element | null>;
@@ -108,8 +108,13 @@ export function useFocusTrap(
     active: boolean,
     { trap = true, initial }: { trap?: boolean; initial?: ElRef } = {},
 ) {
+    const restore = useRef<(() => void) | null>(null);
     useIsoLayoutEffect(() => {
         const node = ref.current as HTMLElement | null;
+        // React restores focus to the closing overlay while it commits, so a restore made during
+        // cleanup is repeated here if the overlay is still mounted for its exit animation.
+        restore.current?.();
+        restore.current = null;
         if (!active || !node) return;
         const before = document.activeElement as HTMLElement | null;
         if (!node.contains(before)) {
@@ -134,15 +139,16 @@ export function useFocusTrap(
             }
         };
         node.addEventListener('keydown', onKey);
-        return () => {
-            node.removeEventListener('keydown', onKey);
+        const giveBack = () => {
             const now = document.activeElement;
             // Leave focus alone if the person has already moved it somewhere else.
-            if (
-                before?.isConnected &&
-                (!now || now === document.body || node.contains(now) || !now.isConnected)
-            )
-                before.focus({ preventScroll: true });
+            const ours = !now || now === document.body || node.contains(now) || !now.isConnected;
+            if (before?.isConnected && ours) before.focus({ preventScroll: true });
+        };
+        return () => {
+            node.removeEventListener('keydown', onKey);
+            giveBack();
+            restore.current = giveBack;
         };
     }, [active, trap]);
 }

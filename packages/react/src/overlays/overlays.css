@@ -1,0 +1,364 @@
+@layer hv.components {
+    .hv-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        opacity: 1;
+        transition: background-color calc(167ms * var(--hv-motion)) linear;
+        background: transparent;
+    }
+    .hv-scrim[data-open] {
+        background: rgba(0, 0, 0, 0.55);
+    }
+    .hv-scrim[data-open].hv-panel-scrim {
+        background: rgba(0, 0, 0, 0.35);
+    }
+    @starting-style {
+        .hv-scrim[data-open],
+        .hv-scrim[data-open].hv-panel-scrim {
+            background: transparent;
+        }
+    }
+
+    .hv-dialog-scrim {
+        align-items: center;
+        overflow: auto;
+    }
+    .hv-dialog {
+        inline-size: 100%;
+        margin-block: auto;
+        background: var(--hv-surface);
+        color: var(--hv-foreground);
+        border: 0 solid var(--hv-accent);
+        border-block-width: 2px;
+    }
+    .hv-dialog-inner {
+        inline-size: min(100%, 720px);
+        margin-inline: auto;
+        padding: 24px 40px;
+    }
+    .hv-dialog-title {
+        margin: 0 0 12px;
+        font-size: var(--hv-type-subheader-size);
+        font-weight: var(--hv-type-subheader-weight);
+        line-height: 1.2;
+        overflow-wrap: break-word;
+    }
+    .hv-dialog-body {
+        max-block-size: 60vh;
+        overflow: auto;
+    }
+    .hv-dialog-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-block-start: 28px;
+    }
+    .hv-dialog-actions > * {
+        min-inline-size: 110px;
+    }
+    .hv-dialog-scrim[data-platform='phone'] {
+        align-items: flex-start;
+    }
+    .hv-dialog[data-platform='phone'] {
+        margin-block: 0 auto;
+        border-block-width: 0;
+        background: var(--hv-chrome);
+        transform-origin: top;
+    }
+    .hv-dialog[data-platform='phone'] .hv-dialog-inner {
+        padding: 28px 18px 20px;
+    }
+    .hv-dialog[data-platform='phone'] .hv-dialog-title {
+        font-size: var(--hv-type-title-size);
+        font-weight: 600;
+    }
+    .hv-dialog[data-platform='phone'] .hv-dialog-body {
+        font-size: var(--hv-type-base-size);
+    }
+    .hv-dialog[data-platform='phone'] .hv-dialog-actions {
+        gap: 14px;
+        justify-content: flex-start;
+    }
+    .hv-dialog[data-platform='phone'] .hv-dialog-actions > * {
+        flex: 1 1 40%;
+        max-inline-size: calc(50% - 7px);
+    }
+
+    .hv-panel-scrim {
+        justify-content: flex-end;
+        overflow: hidden;
+    }
+    .hv-settings {
+        display: flex;
+        flex-direction: column;
+        inline-size: min(100%, 346px);
+        block-size: 100%;
+        background: var(--hv-surface);
+        color: var(--hv-foreground);
+        border-inline-start: 1px solid var(--hv-border);
+    }
+    .hv-settings[data-width='wide'] {
+        inline-size: min(100%, 646px);
+    }
+    .hv-settings-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 24px 24px 16px;
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-settings-title {
+        margin: 0;
+        font-size: var(--hv-type-subheader-size);
+        font-weight: var(--hv-type-subheader-weight);
+        line-height: 1.2;
+    }
+    .hv-settings-body {
+        flex: 1;
+        overflow: auto;
+        padding: 24px 40px 39px;
+    }
+    .hv-settings[data-platform='phone'] {
+        inline-size: 100%;
+        border: 0;
+        background: var(--hv-background);
+    }
+    .hv-settings[data-platform='phone'] .hv-settings-header {
+        background: none;
+        color: inherit;
+        padding: 16px 18px 8px;
+    }
+    .hv-settings[data-platform='phone'] .hv-settings-title {
+        font-size: var(--hv-type-header-size);
+        font-weight: var(--hv-type-header-weight);
+        text-transform: lowercase;
+    }
+    .hv-settings[data-platform='phone'] .hv-settings-body {
+        padding: 12px 18px 24px;
+    }
+
+    .hv-charms {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        inline-size: 86px;
+        block-size: 100%;
+        background: #000;
+        color: #fff;
+    }
+    .hv-charm {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 14px 4px;
+        min-block-size: 80px;
+        background: none;
+        border: 0;
+        font-size: var(--hv-type-caption-size);
+        cursor: pointer;
+    }
+    .hv-charm-icon svg {
+        inline-size: 32px;
+        block-size: 32px;
+    }
+    .hv-charm:hover {
+        background: #333;
+    }
+    .hv-charm:active {
+        background: #fff;
+        color: #000;
+    }
+    .hv-charm:disabled {
+        opacity: 0.4;
+    }
+    .hv-charm:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: -4px;
+    }
+    .hv-charms[data-platform='phone'] {
+        flex-direction: row;
+        flex-wrap: wrap;
+        inline-size: 100%;
+        block-size: auto;
+        align-self: flex-end;
+        padding: 12px;
+    }
+    .hv-charms[data-platform='phone'] .hv-charm {
+        flex: 1 1 72px;
+    }
+
+    .hv-flyout {
+        z-index: 1008;
+        max-inline-size: min(510px, calc(100vw - 10px));
+        max-block-size: calc(100vh - 10px);
+        overflow: auto;
+        padding: 25px 20px 20px;
+        background: var(--hv-surface);
+        color: var(--hv-foreground);
+        border: 2px solid var(--hv-border);
+    }
+    .hv-flyout[data-platform='phone'] {
+        position: fixed;
+        inset: 0 0 auto;
+        max-inline-size: none;
+        border: 0;
+        background: var(--hv-chrome);
+        padding: 24px 18px;
+    }
+    .hv-scrim-popup {
+        z-index: 1006;
+    }
+
+    .hv-menu {
+        z-index: 1008;
+        min-inline-size: 160px;
+        max-inline-size: min(400px, calc(100vw - 10px));
+        max-block-size: calc(100vh - 10px);
+        overflow: auto;
+        background: var(--hv-surface);
+        color: var(--hv-foreground);
+        border: 2px solid var(--hv-border);
+        padding-block: 5px;
+    }
+    .hv-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        inline-size: 100%;
+        min-block-size: 40px;
+        padding: 8px 20px;
+        background: none;
+        border: 0;
+        text-align: start;
+        cursor: pointer;
+    }
+    .hv-menu-item:focus,
+    .hv-menu-item[aria-expanded='true'] {
+        background: var(--hv-hover);
+        outline: none;
+    }
+    .hv-menu-item:focus-visible {
+        outline: 2px solid var(--hv-foreground);
+        outline-offset: -2px;
+    }
+    .hv-menu-item:active {
+        background: var(--hv-foreground);
+        color: var(--hv-surface);
+    }
+    .hv-menu-item:disabled {
+        color: var(--hv-disabled);
+        background: none;
+        cursor: default;
+    }
+    .hv-menu-label {
+        flex: 1;
+        overflow-wrap: anywhere;
+    }
+    .hv-menu-check,
+    .hv-menu-icon {
+        display: inline-flex;
+        inline-size: 20px;
+        justify-content: center;
+        flex: none;
+    }
+    .hv-menu-shortcut {
+        font: inherit;
+        font-size: var(--hv-type-caption-size);
+        color: var(--hv-subtle);
+    }
+    .hv-menu-item:active .hv-menu-shortcut {
+        color: inherit;
+    }
+    .hv-menu-more {
+        display: inline-flex;
+    }
+    [dir='rtl'] .hv-menu-more {
+        scale: -1 1;
+    }
+    .hv-menu-more [data-flip] {
+        rotate: 180deg;
+    }
+    .hv-menu-divider {
+        block-size: 1px;
+        margin: 5px 20px;
+        background: var(--hv-border);
+    }
+    .hv-menu-heading {
+        padding: 8px 20px 4px;
+        font-size: var(--hv-type-caption-size);
+        color: var(--hv-subtle);
+    }
+    .hv-menu[data-platform='phone'] {
+        inline-size: 100vw;
+        max-inline-size: none;
+        inset-inline: 0 !important;
+        border-width: 0;
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+        padding-block: 12px;
+        transform-origin: top;
+    }
+    .hv-menu[data-platform='phone'] .hv-menu-item {
+        font-size: var(--hv-type-title-size);
+        min-block-size: 56px;
+        padding-inline: 24px;
+    }
+    .hv-menu[data-platform='phone'] .hv-menu-item:focus {
+        background: none;
+    }
+    .hv-menu[data-platform='phone'] .hv-menu-item:focus-visible {
+        outline-color: var(--hv-background);
+    }
+    .hv-menu[data-platform='phone'] .hv-menu-item:active {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+    }
+    .hv-menu[data-platform='phone'] :is(.hv-menu-heading, .hv-menu-shortcut) {
+        color: inherit;
+    }
+    .hv-menu[data-platform='phone'] .hv-menu-item:disabled {
+        color: inherit;
+        opacity: 0.4;
+    }
+    .hv-menu-nested {
+        padding-inline-start: 20px;
+    }
+
+    .hv-tooltip {
+        z-index: 1100;
+        max-inline-size: 320px;
+        padding: 6px 10px;
+        font-size: var(--hv-type-caption-size);
+        background: #fff;
+        color: #000;
+        border: 2px solid #767676;
+    }
+    .hv-tooltip[data-platform='phone'] {
+        font-size: var(--hv-type-body-size);
+        padding: 10px 14px;
+    }
+    .hv-context-area[data-platform='phone'] {
+        -webkit-touch-callout: none;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    @media (forced-colors: active) {
+        .hv-dialog,
+        .hv-settings,
+        .hv-charms,
+        .hv-flyout,
+        .hv-menu {
+            border: 2px solid;
+        }
+        .hv-menu-item:focus {
+            background: Highlight;
+            color: HighlightText;
+        }
+    }
+}

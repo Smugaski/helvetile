@@ -1,0 +1,206 @@
+@layer hv.components {
+    .hv-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-inline-size: 90px;
+        min-block-size: 32px;
+        padding: 4px 10px;
+        background: transparent;
+        color: var(--hv-foreground);
+        border: 2px solid var(--hv-foreground);
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+    .hv-button-text {
+        overflow-wrap: anywhere;
+        min-inline-size: 0;
+    }
+    .hv-button[data-block] {
+        display: flex;
+        inline-size: 100%;
+    }
+    .hv-button:hover {
+        background: var(--hv-hover);
+    }
+    .hv-button:active,
+    .hv-toggle-button[aria-pressed='true'] {
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+    }
+    .hv-button[data-variant='primary'] {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+        border-color: var(--hv-accent);
+    }
+    .hv-button[data-variant='primary']:hover {
+        background: var(--hv-accent-hover);
+        border-color: var(--hv-accent-hover);
+    }
+    .hv-button[data-variant='danger'] {
+        background: #c4120a;
+        color: #fff;
+        border-color: #c4120a;
+    }
+    .hv-button[data-variant='danger']:hover {
+        background: #a30f08;
+        border-color: #a30f08;
+    }
+    .hv-button:is([data-variant='primary'], [data-variant='danger']):active {
+        background: var(--hv-foreground);
+        border-color: var(--hv-foreground);
+        color: var(--hv-background);
+    }
+    .hv-button .hv-ring {
+        color: inherit;
+    }
+    .hv-button[aria-busy='true'] {
+        cursor: progress;
+    }
+    .hv-button:disabled {
+        background: transparent;
+        color: var(--hv-disabled);
+        border-color: var(--hv-disabled);
+        cursor: default;
+    }
+    .hv-button[data-platform='phone'] {
+        min-inline-size: 108px;
+        min-block-size: 39px;
+        border-width: 2.25px;
+        font-size: var(--hv-type-base-size);
+        padding-inline: 14px;
+        touch-action: manipulation;
+    }
+    .hv-button[data-platform='phone']::after {
+        content: '';
+        position: absolute;
+        inset: -5px 0;
+    }
+    .hv-button[data-platform='phone']:active:not(:disabled),
+    .hv-toggle-button[data-platform='phone'][aria-pressed='true'] {
+        background: var(--hv-accent);
+        border-color: var(--hv-foreground);
+        color: var(--hv-accent-foreground);
+    }
+    @media (hover: none) {
+        .hv-button[data-variant='standard']:hover:not(:active, [aria-pressed='true']) {
+            background: transparent;
+        }
+    }
+
+    .hv-icon-button {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        inline-size: 40px;
+        block-size: 40px;
+        padding: 0;
+        background: transparent;
+        color: inherit;
+        border: 2px solid currentColor;
+        cursor: pointer;
+    }
+    .hv-icon-button[data-shape='circle'] {
+        border-radius: 50%;
+    }
+    .hv-icon-button[data-shape='plain'] {
+        border-color: transparent;
+    }
+    .hv-icon-button[data-size='small'] {
+        inline-size: 30px;
+        block-size: 30px;
+    }
+    .hv-icon-button[data-size='small'] svg {
+        inline-size: 15px;
+        block-size: 15px;
+    }
+    .hv-icon-button:hover {
+        background: color-mix(in srgb, currentColor 16%, transparent);
+    }
+    .hv-icon-button:active,
+    .hv-icon-button[aria-pressed='true'] {
+        background: var(--hv-foreground);
+        color: var(--hv-background);
+        border-color: var(--hv-foreground);
+    }
+    .hv-icon-button:disabled {
+        opacity: 0.4;
+        background: none;
+        cursor: default;
+    }
+    .hv-icon-button[data-platform='phone'] {
+        inline-size: 44px;
+        block-size: 44px;
+        border-width: 2.25px;
+        touch-action: manipulation;
+    }
+    .hv-icon-button[data-platform='phone'][data-size='small'] {
+        inline-size: 34px;
+        block-size: 34px;
+    }
+    .hv-icon-button[data-platform='phone'][data-size='small']::after {
+        content: '';
+        position: absolute;
+        inset: -7px;
+    }
+    .hv-icon-button[data-platform='phone']:active {
+        background: var(--hv-accent);
+        color: var(--hv-accent-foreground);
+        border-color: currentColor;
+    }
+    [dir='rtl'] .hv-back svg {
+        scale: -1 1;
+    }
+
+    .hv-hyperlink {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 32px;
+        padding: 4px 2px;
+        color: var(--hv-accent-text);
+        text-decoration: none;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .hv-hyperlink:hover {
+        color: var(--hv-foreground);
+        text-decoration: underline;
+    }
+    .hv-hyperlink:active {
+        color: var(--hv-subtle);
+    }
+    .hv-hyperlink[data-platform='phone'] {
+        min-block-size: 44px;
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+        font-size: var(--hv-type-base-size);
+        font-weight: 400;
+    }
+
+    .hv-split-button {
+        display: inline-flex;
+    }
+    .hv-split-button > .hv-button + .hv-button {
+        min-inline-size: 36px;
+        padding-inline: 6px;
+        margin-inline-start: -2px;
+    }
+    .hv-split-button > .hv-button[data-variant='primary'] + .hv-button {
+        border-inline-start-color: var(--hv-accent-foreground);
+    }
+    .hv-split-button[data-platform='phone'] > .hv-button + .hv-button {
+        min-inline-size: 48px;
+    }
+    .hv-split-button > .hv-button:focus-visible {
+        z-index: 1;
+    }
+}
