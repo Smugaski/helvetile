@@ -1,11 +1,9 @@
-'use client';
 import {
     forwardRef,
     type ForwardRefExoticComponent,
     type RefAttributes,
     type SVGAttributes,
 } from 'react';
-import { cx } from '../internal/util.js';
 
 /** Props for {@link Icon}. */
 export interface IconProps extends Omit<SVGAttributes<SVGSVGElement>, 'children'> {
@@ -41,7 +39,7 @@ export function createIcon(name: string, stroke: string, fill?: string): IconCom
                 aria-hidden={label ? undefined : true}
                 {...rest}
                 ref={ref}
-                className={cx('hv-icon', className)}
+                className={className ? `hv-icon ${className}` : 'hv-icon'}
             >
                 {stroke && (
                     <path

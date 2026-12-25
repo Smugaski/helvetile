@@ -2,7 +2,7 @@
     .hv-mirror {
         flex: none;
     }
-    [dir='rtl'] .hv-mirror {
+    [dir='rtl'] .hv-mirror:where(:not([dir='rtl'] [dir='ltr'] *)) {
         scale: -1 1;
     }
 
@@ -453,7 +453,7 @@
     .hv-hub-title button:hover {
         color: var(--hv-accent-text);
     }
-    [dir='rtl'] .hv-hub-title svg {
+    [dir='rtl'] .hv-hub-title:where(:not([dir='rtl'] [dir='ltr'] *)) svg {
         scale: -1 1;
     }
     .hv-hub[data-platform='desktop'] .hv-hub-section:first-child .hv-hub-title:only-child {
@@ -503,10 +503,10 @@
         display: inline-block;
         translate: calc(var(--hv-pan) * -35%) 0;
     }
-    [dir='rtl'] .hv-panorama-background {
+    [dir='rtl'] .hv-panorama-background:where(:not([dir='rtl'] [dir='ltr'] *)) {
         translate: calc(var(--hv-pan) * 23%) 0;
     }
-    [dir='rtl'] .hv-panorama-title span {
+    [dir='rtl'] .hv-panorama-title:where(:not([dir='rtl'] [dir='ltr'] *)) span {
         translate: calc(var(--hv-pan) * 35%) 0;
     }
     .hv-panorama-items {
@@ -707,6 +707,17 @@
     .hv-step-current {
         font-size: var(--hv-type-title-size);
         font-weight: 300;
+    }
+    .hv-step-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-block-size: 44px;
+        padding: 0;
+        color: var(--hv-accent-text);
+        background: none;
+        border: 0;
+        cursor: pointer;
     }
 
     .hv-expander-heading {

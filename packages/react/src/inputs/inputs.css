@@ -422,7 +422,8 @@
                 100%,
             color-mix(in srgb, var(--hv-foreground) 22%, transparent);
     }
-    [dir='rtl'] .hv-slider-input::-webkit-slider-runnable-track {
+    [dir='rtl']
+        .hv-slider-input:where(:not([dir='rtl'] [dir='ltr'] *))::-webkit-slider-runnable-track {
         background-position: 100%;
     }
     .hv-slider-input::-moz-range-track {
@@ -465,7 +466,7 @@
         transition: opacity calc(100ms * var(--hv-motion));
         white-space: nowrap;
     }
-    [dir='rtl'] .hv-slider-value {
+    [dir='rtl'] .hv-slider-value:where(:not([dir='rtl'] [dir='ltr'] *)) {
         translate: 50% 0;
     }
     .hv-slider-input:is(:active, :focus-visible) + .hv-slider-value {

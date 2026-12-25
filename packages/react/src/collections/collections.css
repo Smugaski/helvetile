@@ -112,7 +112,7 @@
         block-size: 34px;
         justify-content: flex-end;
     }
-    [dir='rtl'] .hv-list-mark {
+    [dir='rtl'] .hv-list-mark:where(:not([dir='rtl'] [dir='ltr'] *)) {
         clip-path: polygon(0 0, 100% 0, 0 100%);
     }
     .hv-list-empty {
@@ -225,6 +225,8 @@
     .hv-zoom {
         position: relative;
         overflow: hidden;
+        /* Leaves pinching to the component. */
+        touch-action: pan-x pan-y;
     }
     .hv-zoom-view {
         block-size: 100%;
@@ -285,7 +287,7 @@
         transform: translateX(calc(var(--hv-index) * 100% * var(--hv-sign) + var(--hv-drag)));
         transition: transform calc(550ms * var(--hv-motion)) var(--hv-curve);
     }
-    [dir='rtl'] .hv-flip-strip {
+    [dir='rtl'] .hv-flip-strip:where(:not([dir='rtl'] [dir='ltr'] *)) {
         --hv-sign: 1;
     }
     .hv-flip-strip[data-moving] {

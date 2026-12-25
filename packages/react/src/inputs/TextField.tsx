@@ -17,6 +17,7 @@ import {
     useIsoLayoutEffect,
     useMergedRef,
 } from '../internal/util.js';
+import { useLocale } from '../internal/date.js';
 import { useComponentProps } from '../theme/context.js';
 import { Field, type FieldLayoutProps } from './Field.js';
 
@@ -35,6 +36,8 @@ export interface TextFieldProps extends NativeInput, FieldLayoutProps {
     onChange?: (value: string, event?: ChangeEvent<HTMLInputElement>) => void;
     /** Shows a clear button while the field has text and focus. */
     clearable?: boolean;
+    /** Accessible name of the clear button. */
+    clearLabel?: string;
     /** Content inside the box, before the text. */
     startSlot?: ReactNode;
     /** Content inside the box, after the text. */
@@ -56,6 +59,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             defaultValue = '',
             onChange,
             clearable = true,
+            clearLabel = 'Clear',
             startSlot,
             endSlot,
             id,
@@ -96,7 +100,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
                                 type="button"
                                 tabIndex={-1}
                                 className="hv-input-button hv-input-clear"
-                                aria-label="Clear"
+                                aria-label={clearLabel}
                                 onPointerDown={(e) => e.preventDefault()}
                                 onClick={() => {
                                     setValue('');
@@ -265,6 +269,8 @@ export interface NumberFieldProps extends Omit<
     max?: number;
     /** Amount the arrows change it by. */
     step?: number;
+    /** Language that decides whether `1,234` is a thousand or a fraction. Defaults to the browser's. */
+    locale?: string;
 }
 
 /** A number with step buttons. Out-of-range numbers are corrected when the field loses focus. */
@@ -277,16 +283,18 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
             min = -Infinity,
             max = Infinity,
             step = 1,
+            locale: localeProp,
             onBlur,
             onKeyDown,
             ...rest
         } = useComponentProps('NumberField', props);
         const [value, setValue] = useControlled<number | null>(valueProp, defaultValue, onChange);
+        const locale = useLocale(localeProp);
         // The text as typed, so that "1." or "-" survive while typing.
         const [draft, setDraft] = useState(String(value ?? ''));
         useEffect(() => {
-            setDraft((typed) => (parse(typed) === value ? typed : String(value ?? '')));
-        }, [value]);
+            setDraft((typed) => (parse(typed, locale) === value ? typed : String(value ?? '')));
+        }, [value, locale]);
 
         const stepBy = (direction: number) => {
             const start = value ?? (Number.isFinite(min) ? min - step * direction : 0);
@@ -311,7 +319,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
                 clearable={false}
                 onChange={(text) => {
                     setDraft(text);
-                    const number = parse(text);
+                    const number = parse(text, locale);
                     if (number !== undefined) setValue(number);
                 }}
                 onBlur={(e) => {
@@ -354,15 +362,41 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(
     },
 );
 
+/** Whether a language writes fractions with a comma. */
+const usesComma = (locale: string) =>
+    new Intl.NumberFormat(locale).formatToParts(0.5).some((p) => p.value === ',');
+
+/** The number of times a mark appears in a text. */
+const count = (text: string, mark: string) => text.split(mark).length - 1;
+
 /**
- * Reads typed text as a number.
+ * Reads typed text as a number, with a point or a comma for the fraction and with or without
+ * separators between the thousands.
  *
  * Returns null for an empty field, and undefined while the text is not a number yet.
  */
-function parse(text: string): number | null | undefined {
-    const trimmed = text.trim().replace(',', '.');
+function parse(text: string, locale: string): number | null | undefined {
+    const trimmed = text.trim().replace(/(\d)[\s'’](?=\d{3}(?!\d))/g, '$1');
     if (!trimmed) return null;
-    const number = Number(trimmed);
+    const commas = count(trimmed, ',');
+    const points = count(trimmed, '.');
+    let group = ',';
+    if (commas && points) {
+        // With both, the last one starts the fraction.
+        if (trimmed.lastIndexOf(',') > trimmed.lastIndexOf('.')) group = '.';
+    } else if (points > 1) {
+        group = '.';
+    } else if (commas === 1) {
+        const thousands = /^[-+]?[1-9]\d{0,2},\d{3}$/.test(trimmed) && !usesComma(locale);
+        if (!thousands) group = '.';
+    }
+    const [whole, ...fraction] = trimmed.split(group === ',' ? '.' : ',');
+    if (fraction.length > 1) return undefined;
+    const parts = whole!.split(group);
+    const grouped =
+        /^[-+]?\d{1,3}$/.test(parts[0]!) && parts.slice(1).every((p) => /^\d{3}$/.test(p));
+    if (parts.length > 1 && !grouped) return undefined;
+    const number = Number([parts.join(''), ...fraction].join('.'));
     return Number.isFinite(number) ? number : undefined;
 }
 

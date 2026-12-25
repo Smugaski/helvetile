@@ -19,6 +19,7 @@ import {
     useIsoLayoutEffect,
     useMergedRef,
     type BaseProps,
+    isRtl,
 } from '../internal/util.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
 
@@ -72,6 +73,12 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     const [today] = useState(() => startOfDay(new Date()));
     // The day that holds the tab stop. The month on screen always contains it.
     const [cursor, setCursor] = useState(() => clampDate(startOfDay(value ?? today), min, max));
+    // A value set from outside turns the calendar to its month.
+    const [seen, setSeen] = useState(value);
+    if (seen?.getTime() !== value?.getTime()) {
+        setSeen(value);
+        if (value) setCursor(clampDate(startOfDay(value), min, max));
+    }
     const moveFocus = useRef(false);
     useIsoLayoutEffect(() => {
         if (!moveFocus.current) return;
@@ -100,7 +107,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     const nextOff = outside(new Date(year, month + 1, 1));
 
     const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-        const rtl = e.currentTarget.closest('[dir]')?.getAttribute('dir') === 'rtl';
+        const rtl = isRtl(e.currentTarget);
         const weekday = (cursor.getDay() - firstWeekday(locale) + 7) % 7;
         const months = e.shiftKey ? 12 : 1;
         const targets: Record<string, () => Date> = {
@@ -123,7 +130,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
         disabled: platform === 'desktop',
         onEnd: (by, speed) => {
             if (!swiped(by, speed, own.current?.offsetWidth ?? 300)) return;
-            const rtl = own.current?.closest('[dir]')?.getAttribute('dir') === 'rtl';
+            const rtl = isRtl(own.current);
             const forward = rtl ? by > 0 : by < 0;
             if (forward ? !nextOff : !previousOff) turn(forward ? 1 : -1);
         },

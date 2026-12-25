@@ -125,6 +125,11 @@ export function Tooltip(props: TooltipProps) {
             },
             onPointerLeave: (e: PointerEvent) => {
                 if (e.pointerType === 'mouse') after(120, false);
+                // Lifting a finger also counts as leaving. A tooltip on show has its own timer by then.
+                else if (!open) clearTimeout(timer.current);
+            },
+            onPointerCancel: () => {
+                if (open) after(1500, false);
                 else clearTimeout(timer.current);
             },
             onPointerDown: (e: PointerEvent) => {

@@ -202,10 +202,12 @@ export interface StepperProps extends HTMLAttributes<HTMLElement>, BaseProps {
     steps: Step[];
     /** Index of the current step. Earlier steps show as done. */
     active: number;
-    /** Lets people go back to steps that are done. */
+    /** Lets people go back to steps that are done. Phones offer the previous one. */
     onStepClick?: (index: number) => void;
     /** Accessible name of the list. */
     label?: string;
+    /** Accessible name of the mark on finished steps. */
+    doneLabel?: string;
     /** Writes the position text on phones. */
     formatPosition?: (step: number, count: number) => string;
 }
@@ -217,6 +219,7 @@ export const Stepper = forwardRef<HTMLElement, StepperProps>(function Stepper(pr
         active,
         onStepClick,
         label = 'Progress',
+        doneLabel = 'Done',
         formatPosition = (s: number, c: number) => `Step ${s} of ${c}`,
         platform: platformProp,
         className,
@@ -231,6 +234,7 @@ export const Stepper = forwardRef<HTMLElement, StepperProps>(function Stepper(pr
     const shared = { 'aria-label': label, ...rest, className: cx('hv-stepper', className) };
     const current = steps[Math.min(active, steps.length - 1)];
     if (platform === 'phone') {
+        const previous = Math.min(active, steps.length) - 1;
         return (
             <section {...shared} ref={ref} data-platform="phone">
                 <div className="hv-step-bar" aria-hidden="true">
@@ -245,6 +249,16 @@ export const Stepper = forwardRef<HTMLElement, StepperProps>(function Stepper(pr
                 {current?.description && (
                     <div className="hv-step-description">{current.description}</div>
                 )}
+                {onStepClick && previous >= 0 && (
+                    <button
+                        type="button"
+                        className="hv-step-back"
+                        onClick={() => onStepClick(previous)}
+                    >
+                        <ChevronLeftIcon size={14} className="hv-mirror" />
+                        {steps[previous]!.label}
+                    </button>
+                )}
             </section>
         );
     }
@@ -256,7 +270,11 @@ export const Stepper = forwardRef<HTMLElement, StepperProps>(function Stepper(pr
                     const face = (
                         <>
                             <span className="hv-step-number">
-                                {status === 'done' ? <CheckIcon size={14} label="Done" /> : i + 1}
+                                {status === 'done' ? (
+                                    <CheckIcon size={14} label={doneLabel} />
+                                ) : (
+                                    i + 1
+                                )}
                             </span>
                             <span className="hv-step-text">
                                 {step.label}

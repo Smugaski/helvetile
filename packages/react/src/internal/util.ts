@@ -32,6 +32,15 @@ export const cx = (...parts: unknown[]) => parts.filter(Boolean).join(' ');
  * @returns The number, or the nearer end of the range.
  */
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+/**
+ * Tells whether an element reads right to left, by the nearest `dir` attribute.
+ *
+ * @param el - Element to look from.
+ * @returns True for right to left.
+ */
+export const isRtl = (el: Element | null | undefined) =>
+    el?.closest('[dir]')?.getAttribute('dir') === 'rtl';
+
 /** `useLayoutEffect` in the browser, and a silent `useEffect` on the server. */
 export const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 

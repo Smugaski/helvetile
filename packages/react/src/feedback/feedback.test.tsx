@@ -5,6 +5,7 @@ import {
     MessageBar,
     ProgressBar,
     ProgressRing,
+    SettingsFlyout,
     Skeleton,
     ToastProvider,
     useToast,
@@ -81,4 +82,68 @@ describe('toasts', () => {
         act(() => void vi.advanceTimersByTime(1500));
         expect(toasts()).toHaveLength(0);
     });
+});
+
+it('announces every toast shown at the same moment', () => {
+    let toast!: ToastApi;
+    const Grab = () => {
+        toast = useToast();
+        return null;
+    };
+    renderHv(
+        <ToastProvider>
+            <Grab />
+        </ToastProvider>,
+    );
+    act(() => {
+        toast.show({ title: 'First' });
+        toast.show({ title: 'Second' });
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('First');
+    expect(screen.getByRole('status')).toHaveTextContent('Second');
+});
+
+it('closing a toast leaves an open flyout alone', () => {
+    const change = vi.fn();
+    let toast!: ToastApi;
+    const Grab = () => {
+        toast = useToast();
+        return null;
+    };
+    renderHv(
+        <ToastProvider>
+            <Grab />
+            <SettingsFlyout defaultOpen title="Settings" onOpenChange={change}>
+                body
+            </SettingsFlyout>
+        </ToastProvider>,
+    );
+    act(() => void toast.show({ title: 'Saved', duration: 0 }));
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Dismiss: Saved' }));
+    expect(change).not.toHaveBeenCalled();
+    fireEvent.pointerDown(document.body);
+    expect(change).toHaveBeenCalledWith(false);
+});
+
+it('message texts can be translated', () => {
+    let toast!: ToastApi;
+    const Grab = () => {
+        toast = useToast();
+        return null;
+    };
+    renderHv(
+        <ToastProvider
+            formatDismiss={(title) => `Sluit ${title}`}
+            severityLabels={{ warning: 'Let op' }}
+        >
+            <Grab />
+            <MessageBar severity="error" severityLabel="Fout">
+                kapot
+            </MessageBar>
+        </ToastProvider>,
+    );
+    act(() => void toast.show({ title: 'Schijf vol', severity: 'warning' }));
+    expect(screen.getByRole('button', { name: 'Sluit Schijf vol' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Let op' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Fout' })).toBeInTheDocument();
 });

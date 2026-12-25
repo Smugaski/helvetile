@@ -87,10 +87,18 @@ export const AppBar = forwardRef<HTMLDivElement, AppBarProps>(function AppBar(pr
     const circles = phone ? commands.slice(0, PHONE_SLOTS) : commands;
     const list = phone ? [...commands.slice(PHONE_SLOTS), ...secondaryCommands] : [];
     const collapsible = phone || minimal;
-    useDismiss({ open: open && collapsible, onDismiss: () => setOpen(false), refs: [own] });
+    const more = useRef<HTMLButtonElement>(null);
+    const close = () => {
+        // The commands go away with the raised bar, so their focus moves to the dots first.
+        const now = document.activeElement;
+        const leaving = minimal ? own.current : document.getElementById(id);
+        if (open && collapsible && leaving?.contains(now)) more.current?.focus();
+        setOpen(false);
+    };
+    useDismiss({ open: open && collapsible, onDismiss: close, refs: [own] });
 
     const run = (command: Command) => {
-        setOpen(false);
+        close();
         command.onClick?.();
     };
     const circle = (command: Command) => (
@@ -142,6 +150,7 @@ export const AppBar = forwardRef<HTMLDivElement, AppBarProps>(function AppBar(pr
                 </div>
                 {collapsible && (
                     <button
+                        ref={more}
                         type="button"
                         data-roving=""
                         className="hv-app-bar-more"

@@ -11,7 +11,7 @@
     "build": "npm run build -w helvetile",
     "build:docs": "npm run build && npm run build -w docs",
     "test": "npm test -w helvetile --",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e",
     "lint": "eslint packages apps e2e playwright.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

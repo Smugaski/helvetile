@@ -32,6 +32,8 @@ function onKeyDown(e: KeyboardEvent) {
  */
 function onPointerDown(e: Event) {
     const path = e.composedPath();
+    // Toasts float above everything and belong to none of the layers.
+    if (path.some((el) => el instanceof Element && el.hasAttribute('data-hv-live'))) return;
     for (const layer of [...stack].reverse()) {
         if (layer.refs.some((r) => r.current && path.includes(r.current))) return;
         if (!layer.light) return;
@@ -86,7 +88,7 @@ const FOCUSABLE =
  * @returns Focusable elements in document order.
  */
 export function focusables(root: Element): HTMLElement[] {
-    return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    const found = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
         (el) =>
             el.tabIndex >= 0 &&
             !el.matches(':disabled') &&
@@ -94,6 +96,31 @@ export function focusables(root: Element): HTMLElement[] {
             (typeof el.checkVisibility !== 'function' ||
                 el.checkVisibility({ visibilityProperty: true })),
     );
+    // Tab stops once per radio group: at the chosen option, or at an end when there is none.
+    return found.filter((el) => {
+        if (!isRadio(el) || el.checked || el === document.activeElement) return true;
+        const group = found.filter((o) => isRadio(o) && o.name === el.name && o.form === el.form);
+        return !group.some((o) => (o as HTMLInputElement).checked || o === document.activeElement);
+    });
+}
+
+const isRadio = (el: Element): el is HTMLInputElement =>
+    el instanceof HTMLInputElement && el.type === 'radio' && el.name !== '';
+
+/** Open overlays, with the elements to give focus back to, best first. */
+const traps = new Map<Element, HTMLElement[]>();
+
+/**
+ * Lists where focus can return to. When the element with focus sits in another overlay, such as
+ * a menu that is about to close, that overlay's own way back comes after it.
+ *
+ * @returns Elements to try, best first.
+ */
+function wayBack(): HTMLElement[] {
+    const now = document.activeElement as HTMLElement | null;
+    if (!now || now === document.body) return [];
+    const outer = [...traps].reverse().find(([node]) => node.contains(now));
+    return [now, ...(outer?.[1] ?? [])];
 }
 
 /**
@@ -109,15 +136,23 @@ export function useFocusTrap(
     { trap = true, initial }: { trap?: boolean; initial?: ElRef } = {},
 ) {
     const restore = useRef<(() => void) | null>(null);
+    // Read while rendering, because `autoFocus` moves focus before any effect runs.
+    const earlier = useRef<HTMLElement[]>([]);
+    const wasActive = useRef(false);
+    if (active && !wasActive.current && typeof document !== 'undefined')
+        earlier.current = wayBack();
     useIsoLayoutEffect(() => {
         const node = ref.current as HTMLElement | null;
         // React restores focus to the closing overlay while it commits, so a restore made during
         // cleanup is repeated here if the overlay is still mounted for its exit animation.
         restore.current?.();
         restore.current = null;
+        wasActive.current = active;
         if (!active || !node) return;
-        const before = document.activeElement as HTMLElement | null;
-        if (!node.contains(before)) {
+        const inside = node.contains(document.activeElement);
+        const back = inside ? earlier.current : wayBack();
+        traps.set(node, back);
+        if (!inside) {
             const target =
                 (initial?.current as HTMLElement | null) ??
                 node.querySelector<HTMLElement>('[data-autofocus],[autofocus]') ??
@@ -143,10 +178,11 @@ export function useFocusTrap(
             const now = document.activeElement;
             // Leave focus alone if the person has already moved it somewhere else.
             const ours = !now || now === document.body || node.contains(now) || !now.isConnected;
-            if (before?.isConnected && ours) before.focus({ preventScroll: true });
+            if (ours) back.find((el) => el.isConnected)?.focus({ preventScroll: true });
         };
         return () => {
             node.removeEventListener('keydown', onKey);
+            traps.delete(node);
             giveBack();
             restore.current = giveBack;
         };

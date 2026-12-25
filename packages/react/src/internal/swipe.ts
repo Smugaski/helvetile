@@ -14,8 +14,20 @@ export interface SwipeOptions {
 
 const THRESHOLD = 8;
 
+/** Moves that a drag has already used, so that controls further out leave them alone. */
+const claimed = new WeakSet<Event>();
+
+/**
+ * Marks a pointer move as used, so that swipeable parents ignore it.
+ *
+ * @param e - The move.
+ * @returns Nothing.
+ */
+export const claimMove = (e: PointerEvent) => void claimed.add(e.nativeEvent);
+
 /**
  * Drags and swipes along one axis, by touch, pen or mouse. The click after a drag is swallowed.
+ * Of nested controls only the innermost one follows the pointer.
  *
  * @param options - Axis and callbacks.
  * @returns Props to spread on the element.
@@ -34,6 +46,8 @@ export function useSwipe({ axis, onMove, onEnd, onCancel, disabled }: SwipeOptio
             suppress.current = false;
             if (
                 e.button !== 0 ||
+                // React also sends events from dialogs that are only rendered inside.
+                !e.currentTarget.contains(e.target as Element) ||
                 (e.target as Element).closest('input,textarea,select,[data-no-swipe]')
             )
                 return;
@@ -49,6 +63,10 @@ export function useSwipe({ axis, onMove, onEnd, onCancel, disabled }: SwipeOptio
             const d = drag.current;
             if (!d || d.id !== e.pointerId) return;
             if (!d.active) {
+                if (claimed.has(e.nativeEvent)) {
+                    drag.current = null;
+                    return;
+                }
                 const along = Math.abs(delta(e));
                 const across = Math.abs(axis === 'x' ? e.clientY - d.y : e.clientX - d.x);
                 if (across > THRESHOLD && across > along) {
@@ -63,12 +81,15 @@ export function useSwipe({ axis, onMove, onEnd, onCancel, disabled }: SwipeOptio
                     /* pointer already gone */
                 }
             }
+            claimMove(e);
             onMove?.(delta(e));
         },
         onPointerUp(e: PointerEvent<HTMLElement>) {
             const d = drag.current;
             if (d?.active && d.id === e.pointerId) {
                 suppress.current = true;
+                // A finger's drag ends without a click. Do not swallow a later one.
+                setTimeout(() => (suppress.current = false), 50);
                 const by = delta(e);
                 onEnd?.(by, Math.abs(by) / Math.max(1, e.timeStamp - d.t));
             }

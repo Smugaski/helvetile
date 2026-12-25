@@ -194,7 +194,7 @@
     }
 
     .hv-flyout {
-        z-index: 1008;
+        z-index: 1000;
         max-inline-size: min(510px, calc(100vw - 10px));
         max-block-size: calc(100vh - 10px);
         overflow: auto;
@@ -212,11 +212,11 @@
         padding: 24px 18px;
     }
     .hv-scrim-popup {
-        z-index: 1006;
+        z-index: 1000;
     }
 
     .hv-menu {
-        z-index: 1008;
+        z-index: 1000;
         min-inline-size: 160px;
         max-inline-size: min(400px, calc(100vw - 10px));
         max-block-size: calc(100vh - 10px);
@@ -278,7 +278,7 @@
     .hv-menu-more {
         display: inline-flex;
     }
-    [dir='rtl'] .hv-menu-more {
+    [dir='rtl'] .hv-menu-more:where(:not([dir='rtl'] [dir='ltr'] *)) {
         scale: -1 1;
     }
     .hv-menu-more [data-flip] {

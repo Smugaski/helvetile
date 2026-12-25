@@ -1,4 +1,13 @@
-import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
+'use client';
+import {
+    createContext,
+    createElement,
+    useContext,
+    useMemo,
+    useSyncExternalStore,
+    type ReactElement,
+    type ReactNode,
+} from 'react';
 import {
     defaultTheme,
     themeVars,
@@ -22,7 +31,8 @@ export interface ThemeContextValue {
     setMode: (mode: ModeSetting) => void;
     setAccent: (accent: string) => void;
     platform: Platform;
-    dir: 'ltr' | 'rtl';
+    /** Text direction set by a provider. Undefined means that it follows the page. */
+    dir?: 'ltr' | 'rtl';
     /** The variables on the nearest provider, for portals. */
     vars: CssVars;
     nested: boolean;
@@ -38,7 +48,6 @@ export const ThemeContext = createContext<ThemeContextValue>({
     setMode: noop,
     setAccent: noop,
     platform: 'desktop',
-    dir: 'ltr',
     vars: themeVars(defaultTheme, 'dark', 'cobalt', 'desktop'),
     nested: false,
 });
@@ -104,4 +113,22 @@ export function useComponentProps<P extends object>(name: string, props: P): P {
     const out = { ...defaults, ...props } as Record<string, unknown>;
     for (const key in defaults) if (out[key] === undefined) out[key] = defaults[key];
     return out as P;
+}
+
+/**
+ * Forces the desktop or phone form for components inside another one.
+ *
+ * @param props - The form, and the components.
+ * @returns The components, unchanged.
+ */
+export function PlatformScope({
+    platform,
+    children,
+}: {
+    platform: Platform;
+    children: ReactNode;
+}): ReactElement {
+    const outer = useContext(ThemeContext);
+    const value = useMemo(() => ({ ...outer, platform }), [outer, platform]);
+    return createElement(ThemeContext.Provider, { value }, children);
 }

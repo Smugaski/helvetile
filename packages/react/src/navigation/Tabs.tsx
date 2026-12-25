@@ -10,6 +10,7 @@ import {
     useIsoLayoutEffect,
     useMergedRef,
     type BaseProps,
+    isRtl,
 } from '../internal/util.js';
 import { play, prefersReducedMotion } from '../motion/animations.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
@@ -114,7 +115,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, r
         onEnd: (by, speed) => {
             shift(0);
             if (!swiped(by, speed, own.current?.offsetWidth ?? 300)) return;
-            const rtl = own.current?.closest('[dir]')?.getAttribute('dir') === 'rtl';
+            const rtl = isRtl(own.current);
             go(by < 0 === !rtl ? 1 : -1);
         },
     });

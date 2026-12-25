@@ -11,7 +11,15 @@ import {
 } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon, RemoveIcon, ZoomInIcon } from '../icons/index.js';
 import { swiped, useSwipe } from '../internal/swipe.js';
-import { cx, useControlled, useEvent, useMergedRef, type BaseProps } from '../internal/util.js';
+import {
+    clamp,
+    cx,
+    useControlled,
+    useEvent,
+    useMergedRef,
+    type BaseProps,
+    isRtl,
+} from '../internal/util.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
 
 /** Props for {@link SemanticZoom}. */
@@ -101,8 +109,11 @@ export const SemanticZoom = forwardRef<HTMLDivElement, SemanticZoomProps>(
                     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
                     const now = distance();
                     if (!spread.current || !now) return;
-                    if (now < spread.current * 0.7) change(true);
-                    else if (now > spread.current * 1.4) change(false);
+                    const inwards = now < spread.current * 0.7;
+                    if (!inwards && now < spread.current * 1.4) return;
+                    // Each pinch switches once.
+                    spread.current = 0;
+                    change(inwards);
                 }}
                 onPointerUp={(e) => {
                     rest.onPointerUp?.(e);
@@ -187,7 +198,9 @@ export const FlipView = forwardRef<HTMLDivElement, FlipViewProps>(function FlipV
     const strip = useRef<HTMLDivElement>(null);
     const slides = Children.toArray(children);
     const count = slides.length;
-    const [index, setIndex] = useControlled(indexProp, defaultIndex, onChange);
+    const [wanted, setIndex] = useControlled(indexProp, defaultIndex, onChange);
+    // Items can go away while a later one is on show.
+    const index = clamp(wanted, 0, Math.max(0, count - 1));
     const target = (by: number) => {
         const next = index + by;
         if (loop && count) return (next + count) % count;
@@ -197,7 +210,7 @@ export const FlipView = forwardRef<HTMLDivElement, FlipViewProps>(function FlipV
         const next = target(by);
         if (next !== index) setIndex(next);
     };
-    const isRtl = () => own.current?.closest('[dir]')?.getAttribute('dir') === 'rtl';
+    const rtl = () => isRtl(own.current);
     const drag = (x: number) => strip.current?.style.setProperty('--hv-drag', `${x}px`);
     const release = () => {
         drag(0);
@@ -208,14 +221,13 @@ export const FlipView = forwardRef<HTMLDivElement, FlipViewProps>(function FlipV
         onMove: (by) => {
             strip.current?.setAttribute('data-moving', '');
             // Past the ends it gives a little, to show there is nothing more.
-            const stuck = target(by < 0 === !isRtl() ? 1 : -1) === index;
+            const stuck = target(by < 0 === !rtl() ? 1 : -1) === index;
             drag(stuck ? by / 4 : by);
         },
         onCancel: release,
         onEnd: (by, speed) => {
             release();
-            if (swiped(by, speed, own.current?.offsetWidth ?? 300))
-                go(by < 0 === !isRtl() ? 1 : -1);
+            if (swiped(by, speed, own.current?.offsetWidth ?? 300)) go(by < 0 === !rtl() ? 1 : -1);
         },
     });
     const arrow = (by: 1 | -1) => (
@@ -248,8 +260,8 @@ export const FlipView = forwardRef<HTMLDivElement, FlipViewProps>(function FlipV
             onKeyDown={(e) => {
                 rest.onKeyDown?.(e);
                 if (e.defaultPrevented || e.target !== e.currentTarget) return;
-                const forward = isRtl() ? 'ArrowLeft' : 'ArrowRight';
-                const back = isRtl() ? 'ArrowRight' : 'ArrowLeft';
+                const forward = rtl() ? 'ArrowLeft' : 'ArrowRight';
+                const back = rtl() ? 'ArrowRight' : 'ArrowLeft';
                 if (e.key === forward) go(1);
                 else if (e.key === back) go(-1);
                 else return;

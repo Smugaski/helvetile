@@ -23,10 +23,11 @@ import {
     useIsoLayoutEffect,
     useMergedRef,
     type BaseProps,
+    isRtl,
 } from '../internal/util.js';
 import { chain, tiltHandlers } from '../motion/tilt-effect.js';
 import { Modal } from '../overlays/base.js';
-import { useComponentProps, usePlatform } from '../theme/context.js';
+import { PlatformScope, useComponentProps, usePlatform } from '../theme/context.js';
 
 /** Props for {@link List}. */
 export interface ListProps extends HTMLAttributes<HTMLUListElement>, BaseProps {
@@ -36,7 +37,13 @@ export interface ListProps extends HTMLAttributes<HTMLUListElement>, BaseProps {
 
 /** A simple list of rows. Use `ListView` for selection or long lists. */
 export const List = forwardRef<HTMLUListElement, ListProps>(function List(props, ref) {
-    const { platform, className, ...rest } = useComponentProps('List', props);
+    const {
+        platform: platformProp,
+        className,
+        children,
+        ...rest
+    } = useComponentProps('List', props);
+    const platform = usePlatform(platformProp);
     return (
         <ul
             {...rest}
@@ -44,8 +51,10 @@ export const List = forwardRef<HTMLUListElement, ListProps>(function List(props,
             // Safari drops list semantics from unstyled lists unless the role is explicit.
             role="list"
             className={cx('hv-list', className)}
-            data-platform={usePlatform(platform)}
-        />
+            data-platform={platform}
+        >
+            <PlatformScope platform={platform}>{children}</PlatformScope>
+        </ul>
     );
 });
 
@@ -255,7 +264,10 @@ export const ListView = forwardRef(function ListView(
     const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
         rest.onKeyDown?.(e);
         if (e.defaultPrevented || e.target !== e.currentTarget || !items.length) return;
-        const rtl = e.currentTarget.closest('[dir]')?.getAttribute('dir') === 'rtl';
+        // A click leaves the outline off; the first key turns it on.
+        if (e.key.length > 1 && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key))
+            setFocused(true);
+        const rtl = isRtl(e.currentTarget);
         const page = itemHeight ? Math.max(1, Math.floor(view.height / itemHeight)) * columns : 10;
         const moves: Record<string, number> = {
             ArrowDown: current + columns,
@@ -276,6 +288,7 @@ export const ListView = forwardRef(function ListView(
             setActive(next);
             reveal(next);
             if (e.shiftKey) select(next, 'range');
+            else anchor.current = next;
         } else if (e.key === ' ') {
             e.preventDefault();
             select(current, e.shiftKey ? 'range' : 'toggle');
@@ -455,7 +468,8 @@ export const LongListSelector = forwardRef(function LongListSelector(
         // Wait for the jump list to give focus back before moving it on.
         requestAnimationFrame(() => {
             const header = document.getElementById(headerId(group));
-            header?.scrollIntoView({ block: 'start' });
+            // The header sticks to the top, so it may already count as in view. Its group does not.
+            header?.parentElement?.scrollIntoView({ block: 'start' });
             header?.querySelector('button')?.focus({ preventScroll: true });
         });
     };

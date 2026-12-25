@@ -1,7 +1,14 @@
 'use client';
 import { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { TextField, type TextFieldProps } from '../inputs/TextField.js';
-import { cx, useControlled, useDomId, useEvent, useMergedRef } from '../internal/util.js';
+import {
+    cx,
+    useControlled,
+    useDomId,
+    useEvent,
+    useIsoLayoutEffect,
+    useMergedRef,
+} from '../internal/util.js';
 import { Popup } from '../overlays/base.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
 import { Listbox, moveActive, type SelectOption } from './listbox.js';
@@ -20,6 +27,8 @@ export interface AutoSuggestProps extends Omit<TextFieldProps, 'onSelect' | 'end
     debounce?: number;
     /** Characters needed before suggestions appear. */
     minLength?: number;
+    /** Accessible name of the suggestions. Defaults to the label. */
+    listLabel?: string;
     /** Writes the number of results for screen readers. */
     formatCount?: (count: number) => string;
 }
@@ -36,6 +45,7 @@ export const AutoSuggest = forwardRef<HTMLInputElement, AutoSuggestProps>(
             freeText = true,
             debounce = 0,
             minLength = 1,
+            listLabel,
             formatCount = (n: number) => `${n} ${n === 1 ? 'suggestion' : 'suggestions'}`,
             value: valueProp,
             defaultValue = '',
@@ -58,6 +68,12 @@ export const AutoSuggest = forwardRef<HTMLInputElement, AutoSuggestProps>(
         // Only typing asks for suggestions; choosing one or resetting the form does not.
         const [query, setQuery] = useState<string | null>(null);
         const accepted = useRef(value);
+        // Text that did not come from typing, such as loaded data, counts as accepted.
+        const typing = useRef(false);
+        useIsoLayoutEffect(() => {
+            if (!typing.current) accepted.current = value;
+            typing.current = false;
+        }, [value]);
         const load = useEvent(getSuggestions);
 
         useEffect(() => {
@@ -98,7 +114,7 @@ export const AutoSuggest = forwardRef<HTMLInputElement, AutoSuggestProps>(
         const list = (
             <Listbox
                 id={listId}
-                label={typeof rest.label === 'string' ? rest.label : 'Suggestions'}
+                label={listLabel ?? (typeof rest.label === 'string' ? rest.label : 'Suggestions')}
                 options={options}
                 active={active}
                 selected={[]}
@@ -131,6 +147,7 @@ export const AutoSuggest = forwardRef<HTMLInputElement, AutoSuggestProps>(
                     value={value}
                     defaultValue={defaultValue}
                     onChange={(next, e) => {
+                        typing.current = !!e;
                         setValue(next);
                         if (e) setQuery(next);
                         else close();
@@ -152,6 +169,7 @@ export const AutoSuggest = forwardRef<HTMLInputElement, AutoSuggestProps>(
                     onBlur={(e) => {
                         onBlur?.(e);
                         close();
+                        typing.current = false;
                         if (freeText || value === accepted.current) return;
                         // Clearing the field on purpose is fine; half-typed text goes back.
                         if (value === '') accepted.current = '';

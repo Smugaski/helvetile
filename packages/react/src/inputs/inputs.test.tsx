@@ -179,3 +179,49 @@ it('every control submits its value and goes back to its default on reset', asyn
     await act(async () => form.reset());
     expect(data()).toEqual(initial);
 });
+
+it.each([
+    ['en-US', '1,234', 1234],
+    ['en-US', '1,234.5', 1234.5],
+    ['en-US', '1,234,567', 1234567],
+    ['en-US', '0,5', 0.5],
+    ['en-US', '0,125', 0.125],
+    ['en-US', '1.234', 1.234],
+    ['en-US', '-1,234', -1234],
+    ['de-DE', '1,234', 1.234],
+    ['de-DE', '1.234,5', 1234.5],
+    ['de-DE', '1.234.567', 1234567],
+    ['fr-FR', '1 234,5', 1234.5],
+])('NumberField in %s reads %s as %d', async (locale, text, expected) => {
+    const change = vi.fn();
+    renderHv(<NumberField label="N" locale={locale} onChange={change} />);
+    await userEvent.click(screen.getByRole('spinbutton'));
+    await userEvent.paste(text);
+    await userEvent.tab();
+    expect(change).toHaveBeenLastCalledWith(expected);
+    expect(screen.getByRole('spinbutton')).toHaveValue(String(expected));
+});
+
+it.each(['1,23,4', '1.2.3', '12,34.5', 'abc'])('NumberField ignores %s', async (text) => {
+    const change = vi.fn();
+    renderHv(<NumberField label="N" locale="en-US" defaultValue={7} onChange={change} />);
+    const box = screen.getByRole('spinbutton');
+    await userEvent.clear(box);
+    change.mockClear();
+    await userEvent.paste(text);
+    expect(change).not.toHaveBeenCalled();
+});
+
+it('the clear button can be translated', () => {
+    renderHv(<TextField label="Naam" defaultValue="x" clearLabel="Wissen" />);
+    expect(screen.getByRole('button', { name: 'Wissen', hidden: true })).toBeInTheDocument();
+});
+
+it('a forced form reaches the options of a RadioGroup', () => {
+    renderHv(
+        <RadioGroup label="Size" platform="phone">
+            <Radio value="a">a</Radio>
+        </RadioGroup>,
+    );
+    expect(document.querySelector('.hv-choice')).toHaveAttribute('data-platform', 'phone');
+});

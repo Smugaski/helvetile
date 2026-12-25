@@ -13,9 +13,16 @@ export default defineConfig({
         baseURL: 'http://localhost:4173',
         launchOptions: { executablePath },
     },
-    webServer: {
-        command: 'npm run preview -w docs -- --port 4173 --strictPort',
-        url: 'http://localhost:4173',
-        reuseExistingServer: !process.env.CI,
-    },
+    webServer: [
+        {
+            command: 'npm run preview -w docs -- --port 4173 --strictPort',
+            url: 'http://localhost:4173',
+            reuseExistingServer: !process.env.CI,
+        },
+        {
+            command: 'npx vite --config e2e/lab/vite.config.ts --port 4174 --strictPort',
+            url: 'http://localhost:4174',
+            reuseExistingServer: !process.env.CI,
+        },
+    ],
 });

@@ -193,3 +193,38 @@ describe('ThemeProvider', () => {
         expect(defaultTheme.colors.dark.background).toBe('#1d1d1d');
     });
 });
+
+it('remembers both choices made in one go', () => {
+    const view = render(
+        <ThemeProvider storageKey="both">
+            <Probe />
+        </ThemeProvider>,
+    );
+    act(() => {
+        api.setMode('light');
+        api.setAccent('crimson');
+    });
+    view.unmount();
+    render(
+        <ThemeProvider storageKey="both">
+            <Probe />
+        </ThemeProvider>,
+    );
+    expect(api).toMatchObject({ mode: 'light', accent: 'crimson' });
+});
+
+it('leaves the text direction to the page unless it is set', () => {
+    render(
+        <ThemeProvider data-testid="root">
+            <ThemeProvider dir="rtl" data-testid="rtl">
+                <ThemeProvider data-testid="inner">
+                    <Probe />
+                </ThemeProvider>
+            </ThemeProvider>
+        </ThemeProvider>,
+    );
+    expect(root()).not.toHaveAttribute('dir');
+    expect(root('rtl')).toHaveAttribute('dir', 'rtl');
+    expect(root('inner')).not.toHaveAttribute('dir');
+    expect(api.dir).toBe('rtl');
+});

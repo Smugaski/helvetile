@@ -3,6 +3,7 @@ import {
     createContext,
     forwardRef,
     useContext,
+    useEffect,
     useRef,
     useState,
     type ButtonHTMLAttributes,
@@ -17,7 +18,15 @@ import { CheckIcon, ChevronDownIcon, ChevronRightIcon } from '../icons/index.js'
 import type { Placement, VirtualAnchor } from '../internal/position.js';
 import { useRovingFocus } from '../internal/roving.js';
 import { useTrigger, type TriggerElement } from '../internal/trigger.js';
-import { cx, on, useControlled, useDomId, useMergedRef, type BaseProps } from '../internal/util.js';
+import {
+    cx,
+    on,
+    useControlled,
+    useDomId,
+    useMergedRef,
+    type BaseProps,
+    isRtl,
+} from '../internal/util.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
 import type { Platform } from '../theme/createTheme.js';
 import { Popup } from './base.js';
@@ -279,6 +288,24 @@ export function SubMenu({ label, icon, disabled, children }: SubMenuProps) {
     const id = useDomId();
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
     const phone = platform === 'phone';
+    useEffect(() => () => clearTimeout(timer.current), []);
+    useEffect(() => {
+        if (!open || phone) return;
+        const menu = anchor.current?.closest('[role=menu]');
+        let closing: ReturnType<typeof setTimeout>;
+        // Moving on to another item closes this menu, with time to cross one on the way into it.
+        const onFocusIn = (e: FocusEvent) => {
+            clearTimeout(closing);
+            const target = e.target as Element;
+            if (menu?.contains(target) && target !== anchor.current)
+                closing = setTimeout(() => setOpen(false), 200);
+        };
+        document.addEventListener('focusin', onFocusIn);
+        return () => {
+            clearTimeout(closing);
+            document.removeEventListener('focusin', onFocusIn);
+        };
+    }, [open, phone]);
     const item = (
         <button
             ref={anchor}
@@ -300,10 +327,7 @@ export function SubMenu({ label, icon, disabled, children }: SubMenuProps) {
             }}
             onPointerLeave={() => clearTimeout(timer.current)}
             onKeyDown={(e) => {
-                const forward =
-                    e.currentTarget.closest('[dir]')?.getAttribute('dir') === 'rtl'
-                        ? 'ArrowLeft'
-                        : 'ArrowRight';
+                const forward = isRtl(e.currentTarget) ? 'ArrowLeft' : 'ArrowRight';
                 if (e.key === forward) {
                     e.preventDefault();
                     setOpen(true);
@@ -345,14 +369,11 @@ export function SubMenu({ label, icon, disabled, children }: SubMenuProps) {
                     parent?.close();
                 }}
                 anchorRef={anchor}
-                placement="right-start"
+                placement={isRtl(anchor.current) ? 'left-start' : 'right-start'}
                 gap={-2}
                 platform="desktop"
                 onKeyDown={(e) => {
-                    const back =
-                        e.currentTarget.closest('[dir]')?.getAttribute('dir') === 'rtl'
-                            ? 'ArrowRight'
-                            : 'ArrowLeft';
+                    const back = isRtl(e.currentTarget) ? 'ArrowRight' : 'ArrowLeft';
                     if (e.key === back) {
                         e.preventDefault();
                         e.stopPropagation();

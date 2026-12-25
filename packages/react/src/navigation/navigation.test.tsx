@@ -204,3 +204,21 @@ it('Accordion keeps one section open unless told otherwise', async () => {
     expect(screen.getByRole('button', { name: 'A' })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('group', { name: 'B' })).toHaveTextContent('second');
 });
+
+it('a phone Stepper goes back one step', async () => {
+    const step = vi.fn();
+    const steps = ['Cart', 'Address', 'Pay'].map((label) => ({ label }));
+    const view = renderHv(<Stepper steps={steps} active={2} onStepClick={step} />, {
+        platform: 'phone',
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Address' }));
+    expect(step).toHaveBeenCalledExactlyOnceWith(1);
+    view.unmount();
+    renderHv(<Stepper steps={steps} active={0} onStepClick={step} />, { platform: 'phone' });
+    expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('Stepper can translate the mark of a finished step', () => {
+    renderHv(<Stepper steps={[{ label: 'A' }, { label: 'B' }]} active={1} doneLabel="Klaar" />);
+    expect(screen.getByRole('img', { name: 'Klaar' })).toBeInTheDocument();
+});

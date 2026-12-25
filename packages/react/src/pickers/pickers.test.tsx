@@ -1,7 +1,8 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { vi } from 'vitest';
-import { AutoSuggest, Calendar, DatePicker, Select, TimePicker } from '../index.js';
+import { AutoSuggest, Calendar, DatePicker, Select, ThemeProvider, TimePicker } from '../index.js';
 import { datePartOrder, firstWeekday } from '../internal/date.js';
 import { itBehavesLikeAComponent, renderHv, setViewport } from '../test/harness.js';
 
@@ -270,4 +271,95 @@ it('Calendar moves by keyboard across months and respects its limits', async () 
     await user.keyboard('{PageDown}');
     expect(screen.getByRole('button', { name: /March 10/ })).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+});
+
+it('disabled pickers are left out of forms', () => {
+    const { container } = renderHv(
+        <form>
+            <Select name="fruit" label="Fruit" disabled defaultValue="apple" options={fruit} />
+            <DatePicker name="day" label="Day" disabled defaultValue={new Date(2024, 0, 1)} />
+            <TimePicker name="at" label="At" disabled defaultValue="07:30" />
+        </form>,
+    );
+    expect([...new FormData(container.querySelector('form')!)]).toEqual([]);
+});
+
+it('Calendar turns to a value set from outside', () => {
+    const calendar = (value: Date) => (
+        <ThemeProvider>
+            <Calendar locale="en-US" value={value} onChange={() => {}} />
+        </ThemeProvider>
+    );
+    const view = render(calendar(new Date(2024, 0, 5)));
+    expect(screen.getByText('January 2024')).toBeInTheDocument();
+    view.rerender(calendar(new Date(2024, 5, 9)));
+    expect(screen.getByText('June 2024')).toBeInTheDocument();
+});
+
+it('AutoSuggest without free text keeps values set from outside', async () => {
+    const user = userEvent.setup();
+    /** A form that loads its value later. */
+    function Later() {
+        const [city, setCity] = useState('');
+        return (
+            <>
+                <AutoSuggest
+                    label="City"
+                    freeText={false}
+                    value={city}
+                    onChange={setCity}
+                    getSuggestions={() => []}
+                />
+                <button onClick={() => setCity('Paris')}>load</button>
+            </>
+        );
+    }
+    renderHv(<Later />);
+    const box = screen.getByRole('combobox');
+    const load = screen.getByRole('button', { name: 'load' });
+    await user.click(load);
+    await user.click(box);
+    await user.click(load);
+    expect(box).toHaveValue('Paris');
+    // Half-typed text still goes back to it.
+    await user.type(box, 'x');
+    await user.tab();
+    expect(box).toHaveValue('Paris');
+});
+
+it('Select passes extra attributes and handlers to its button', async () => {
+    const blur = vi.fn();
+    renderHv(<Select label="Fruit" options={few} data-testid="fruit" title="Pick" onBlur={blur} />);
+    const button = screen.getByTestId('fruit');
+    expect(button).toHaveAttribute('role', 'combobox');
+    expect(button).toHaveAttribute('title', 'Pick');
+    await userEvent.click(button);
+    await userEvent.tab();
+    expect(blur).toHaveBeenCalledOnce();
+});
+
+it('Select keeps unconfirmed phone choices when it switches to desktop', async () => {
+    setViewport({ width: 400 });
+    const change = vi.fn();
+    renderHv(<Select multiple label="Fruit" options={fruit} onChange={change} />);
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('option', { name: 'Apple' }));
+    expect(change).not.toHaveBeenCalled();
+    setViewport({ width: 1024 });
+    expect(change).toHaveBeenCalledExactlyOnceWith(['apple']);
+});
+
+it('picker texts can be translated', async () => {
+    setViewport({ width: 400 });
+    renderHv(
+        <>
+            <DatePicker label="Dag" placeholder="Kies een dag" />
+            <TimePicker label="Tijd" placeholder="Kies een tijd" />
+            <AutoSuggest label={<b>Stad</b>} listLabel="Steden" getSuggestions={() => ['Oslo']} />
+        </>,
+    );
+    expect(screen.getByText('Kies een dag')).toBeInTheDocument();
+    expect(screen.getByText('Kies een tijd')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('combobox'), 'o');
+    expect(await screen.findByRole('listbox', { name: 'Steden' })).toBeInTheDocument();
 });

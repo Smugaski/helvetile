@@ -1,12 +1,5 @@
 'use client';
-import {
-    useContext,
-    useRef,
-    type HTMLAttributes,
-    type ReactNode,
-    type Ref,
-    type RefObject,
-} from 'react';
+import { useRef, type HTMLAttributes, type ReactNode, type Ref, type RefObject } from 'react';
 import {
     useDismiss,
     useFocusTrap,
@@ -18,7 +11,6 @@ import { usePosition, type Placement, type VirtualAnchor } from '../internal/pos
 import { cx, useMergedRef } from '../internal/util.js';
 import type { AnimationName } from '../motion/animations.js';
 import { usePresence } from '../motion/Transition.js';
-import { ThemeContext } from '../theme/context.js';
 import type { Platform } from '../theme/createTheme.js';
 
 /** Props for {@link Modal}. */
@@ -149,13 +141,11 @@ function PopupBody({
     children,
     ...rest
 }: PopupProps & { own: RefObject<HTMLDivElement | null> }) {
-    const { dir } = useContext(ThemeContext);
     const pos = usePosition(anchorRef, own, {
         open: open && !unanchored,
         placement,
         matchWidth,
         gap,
-        rtl: dir === 'rtl',
     });
     // While closing, keep the last measured spot instead of jumping to the corner.
     const last = useRef(pos.style);

@@ -5,11 +5,12 @@ import {
     useContext,
     useEffect,
     useMemo,
+    useRef,
     useState,
     type CSSProperties,
     type HTMLAttributes,
 } from 'react';
-import { cx } from '../internal/util.js';
+import { cx, useIsoLayoutEffect } from '../internal/util.js';
 import type { AccentName } from './accents.js';
 import { ThemeContext, useMediaQuery, type ThemeContextValue } from './context.js';
 import {
@@ -36,7 +37,7 @@ export interface ThemeProviderProps extends HTMLAttributes<HTMLDivElement> {
     defaultPlatform?: Platform;
     /** Remembers mode and accent changes in `localStorage` under this key. */
     storageKey?: string;
-    /** Text direction. */
+    /** Text direction. Left out, it follows the page. */
     dir?: 'ltr' | 'rtl';
 }
 
@@ -98,22 +99,29 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(
             return () => cancelAnimationFrame(frame);
         }, [storageKey]);
 
+        // Read by the setters, so that two changes in one handler are both remembered.
+        const latest = useRef({ mode, accent });
+        useIsoLayoutEffect(() => {
+            latest.current = { mode, accent };
+        });
         const { setMode: parentSetMode, setAccent: parentSetAccent } = parent;
         const setMode = useCallback(
             (next: ModeSetting) => {
                 if (!ownsMode) return parentSetMode(next);
                 setChosen((c) => ({ ...c, mode: next }));
-                if (storageKey) writeStored(storageKey, theme, { mode: next, accent });
+                latest.current = { ...latest.current, mode: next };
+                if (storageKey) writeStored(storageKey, theme, latest.current);
             },
-            [ownsMode, parentSetMode, storageKey, theme, accent],
+            [ownsMode, parentSetMode, storageKey, theme],
         );
         const setAccent = useCallback(
             (next: string) => {
                 if (!ownsAccent) return parentSetAccent(next);
                 setChosen((c) => ({ ...c, accent: next }));
-                if (storageKey) writeStored(storageKey, theme, { mode, accent: next });
+                latest.current = { ...latest.current, accent: next };
+                if (storageKey) writeStored(storageKey, theme, latest.current);
             },
-            [ownsAccent, parentSetAccent, storageKey, theme, mode],
+            [ownsAccent, parentSetAccent, storageKey, theme],
         );
 
         const dir = dirProp ?? parent.dir;
@@ -138,7 +146,7 @@ export const ThemeProvider = forwardRef<HTMLDivElement, ThemeProviderProps>(
                 <div
                     {...rest}
                     ref={ref}
-                    dir={dir}
+                    dir={dirProp}
                     data-mode={resolvedMode}
                     data-platform={platform}
                     className={cx('hv-root', className)}

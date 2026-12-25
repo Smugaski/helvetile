@@ -19,8 +19,9 @@ import {
     useIsoLayoutEffect,
     useMergedRef,
     type BaseProps,
+    isRtl,
 } from '../internal/util.js';
-import { useComponentProps, usePlatform } from '../theme/context.js';
+import { PlatformScope, useComponentProps, usePlatform } from '../theme/context.js';
 import { Field, type FieldLayoutProps } from './Field.js';
 
 type NativeCheck = Omit<
@@ -139,6 +140,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
             children,
             ...field
         } = useComponentProps('RadioGroup', props);
+        const platform = usePlatform(field.platform);
         const own = useRef<HTMLDivElement>(null);
         const name = useDomId(nameProp);
         const [value, choose] = useControlled<string, [ChangeEvent<HTMLInputElement>?]>(
@@ -161,7 +163,7 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
                         data-orientation={orientation}
                     >
                         <RadioContext.Provider value={{ name, value, disabled, required, choose }}>
-                            {children}
+                            <PlatformScope platform={platform}>{children}</PlatformScope>
                         </RadioContext.Provider>
                     </div>
                 )}
@@ -245,7 +247,7 @@ export const ToggleSwitch = forwardRef<HTMLInputElement, ToggleSwitchProps>(
             axis: 'x',
             disabled: input.disabled,
             onEnd: (by) => {
-                const rtl = own.current?.closest('[dir]')?.getAttribute('dir') === 'rtl';
+                const rtl = isRtl(own.current);
                 const next = rtl ? by < 0 : by > 0;
                 if (next !== checked) setChecked(next);
             },

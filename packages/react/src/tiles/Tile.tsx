@@ -2,6 +2,7 @@
 import {
     Children,
     createContext,
+    cloneElement,
     createElement,
     forwardRef,
     isValidElement,
@@ -19,7 +20,8 @@ import {
 } from 'react';
 import { accents, resolveAccent, type AccentName } from '../theme/accents.js';
 import { pickForeground } from '../theme/color.js';
-import { cx, on, useDomId, useMergedRef, type BaseProps } from '../internal/util.js';
+import { claimMove } from '../internal/swipe.js';
+import { cx, on, useDomId, useMergedRef, type BaseProps, isRtl } from '../internal/util.js';
 import { prefersReducedMotion } from '../motion/animations.js';
 import { chain, tiltHandlers } from '../motion/tilt-effect.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
@@ -169,11 +171,12 @@ export const LiveTile = forwardRef<HTMLElement, LiveTileProps>(function LiveTile
         ...rest
     } = useComponentProps('LiveTile', props);
     const [index, setIndex] = useState(0);
-    const [held, setHeld] = useState(false);
+    const [hovered, setHovered] = useState(false);
+    const [focused, setFocused] = useState(false);
     const visible = usePageVisible();
     // Tiles start at different moments, so a wall of them does not turn at once.
     const wait = useRef(0);
-    const running = faces.length > 1 && !paused && !held && visible;
+    const running = faces.length > 1 && !paused && !hovered && !focused && visible;
     useEffect(() => {
         if (!running || prefersReducedMotion()) return;
         wait.current ||= Math.random() * interval * 0.5;
@@ -185,10 +188,10 @@ export const LiveTile = forwardRef<HTMLElement, LiveTileProps>(function LiveTile
     }, [running, index, interval, faces.length]);
     const current = index % faces.length;
     const own = {
-        onPointerEnter: () => setHeld(true),
-        onPointerLeave: () => setHeld(false),
-        onFocus: () => setHeld(true),
-        onBlur: () => setHeld(false),
+        onPointerEnter: () => setHovered(true),
+        onPointerLeave: () => setHovered(false),
+        onFocus: () => setFocused(true),
+        onBlur: () => setFocused(false),
     };
     return (
         <Tile
@@ -287,7 +290,11 @@ export const TileGroup = forwardRef<HTMLElement, TileGroupProps>(function TileGr
         x: number;
         y: number;
         touch: boolean;
+        /** Tile under the pointer at the last move. */
+        over?: string;
         timer?: ReturnType<typeof setTimeout>;
+        /** Ends the drag and removes its listeners. */
+        end: () => void;
     }>(undefined);
     const moved = useRef(false);
     const focusKey = useRef<string | null>(null);
@@ -301,13 +308,14 @@ export const TileGroup = forwardRef<HTMLElement, TileGroupProps>(function TileGr
 
     const move = (key: string, to: number) => {
         const from = raw.indexOf(key);
-        if (from < 0 || to < 0 || to >= raw.length || from === to) return;
+        if (from < 0 || to < 0 || to >= raw.length || from === to) return false;
         const next = [...raw];
         next.splice(from, 1);
         next.splice(to, 0, key);
         const name = tiles[from]?.props.title ?? 'Tile';
         setMessage(formatMove(name, to + 1, raw.length));
         onReorder?.(next);
+        return true;
     };
     useEffect(() => {
         // React may move the focused element while reordering, which drops its focus.
@@ -323,7 +331,7 @@ export const TileGroup = forwardRef<HTMLElement, TileGroupProps>(function TileGr
     const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
         const key = keyAt(e.target);
         if (!e.shiftKey || !key) return;
-        const rtl = e.currentTarget.closest('[dir]')?.getAttribute('dir') === 'rtl';
+        const rtl = isRtl(e.currentTarget);
         const steps: Record<string, number> = {
             ArrowRight: rtl ? -1 : 1,
             ArrowLeft: rtl ? 1 : -1,
@@ -332,15 +340,27 @@ export const TileGroup = forwardRef<HTMLElement, TileGroupProps>(function TileGr
         };
         if (!(e.key in steps)) return;
         e.preventDefault();
-        focusKey.current = key;
-        move(key, raw.indexOf(key) + steps[e.key]!);
+        if (move(key, raw.indexOf(key) + steps[e.key]!)) focusKey.current = key;
     };
     const start = (e: PointerEvent<HTMLElement>) => {
         const key = keyAt(e.target);
         moved.current = false;
         if (!key || e.button !== 0) return;
         const touch = e.pointerType !== 'mouse';
-        drag.current = { key, x: e.clientX, y: e.clientY, touch };
+        const end = () => {
+            clearTimeout(drag.current?.timer);
+            drag.current = undefined;
+            setDragging(null);
+            // The click that ends a drag comes right away. Do not swallow a later one.
+            setTimeout(() => (moved.current = false), 50);
+            window.removeEventListener('pointerup', end);
+            window.removeEventListener('pointercancel', end);
+        };
+        // The pointer can be let go anywhere.
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+        drag.current?.end();
+        drag.current = { key, x: e.clientX, y: e.clientY, touch, end };
         // Touch needs a hold first, so that swiping still scrolls the page.
         if (touch) drag.current.timer = setTimeout(() => setDragging(key), 500);
     };
@@ -348,21 +368,21 @@ export const TileGroup = forwardRef<HTMLElement, TileGroupProps>(function TileGr
         const d = drag.current;
         if (!d) return;
         const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8;
+        if (e.pointerType === 'mouse' && !e.buttons) return d.end();
         if (!dragging) {
             if (!far) return;
-            if (d.touch) return stop();
+            if (d.touch) return d.end();
             setDragging(d.key);
         }
+        claimMove(e);
         moved.current = true;
         const over = document.elementFromPoint(e.clientX, e.clientY);
         const target = over && own.current?.contains(over) ? keyAt(over) : undefined;
-        if (target && target !== d.key) move(d.key, raw.indexOf(target));
+        // After a move the pointer can still be over the same tile. Moving again would undo it.
+        if (target && target !== d.key && target !== d.over) move(d.key, raw.indexOf(target));
+        d.over = target;
     };
-    const stop = () => {
-        clearTimeout(drag.current?.timer);
-        drag.current = undefined;
-        setDragging(null);
-    };
+    useEffect(() => () => drag.current?.end(), []);
     useEffect(() => {
         if (!dragging) return;
         // Once a tile is held, the finger moves it instead of scrolling.
@@ -375,8 +395,6 @@ export const TileGroup = forwardRef<HTMLElement, TileGroupProps>(function TileGr
         onKeyDown,
         onPointerDown: start,
         onPointerMove: track,
-        onPointerUp: stop,
-        onPointerCancel: stop,
         onDragStart: (e: { preventDefault: () => void }) => e.preventDefault(),
         onClickCapture: (e: { preventDefault: () => void; stopPropagation: () => void }) => {
             if (!moved.current) return;
@@ -412,10 +430,12 @@ export const TileGroup = forwardRef<HTMLElement, TileGroupProps>(function TileGr
                         data-held={on(dragging === raw[i])}
                     >
                         {onReorder
-                            ? createElement(tile.type, {
-                                  ...tile.props,
-                                  'aria-describedby': `${id}-hint`,
-                              } as TileProps)
+                            ? cloneElement(tile, {
+                                  'aria-describedby': cx(
+                                      tile.props['aria-describedby'],
+                                      `${id}-hint`,
+                                  ),
+                              })
                             : tile}
                     </div>
                 ))}

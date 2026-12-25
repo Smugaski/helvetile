@@ -189,7 +189,7 @@
     .hv-tree-arrow[data-open] .hv-icon {
         rotate: 90deg;
     }
-    [dir='rtl'] .hv-tree-arrow[data-open] .hv-icon {
+    [dir='rtl'] .hv-tree-arrow[data-open]:where(:not([dir='rtl'] [dir='ltr'] *)) .hv-icon {
         rotate: -90deg;
     }
     .hv-tree-label {

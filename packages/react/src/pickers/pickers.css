@@ -67,7 +67,7 @@
     }
 
     .hv-select-popup {
-        z-index: 1008;
+        z-index: 1000;
         max-block-size: min(420px, calc(100vh - 10px));
         max-inline-size: calc(100vw - 10px);
         overflow: auto;
@@ -305,7 +305,7 @@
         background: none;
         cursor: default;
     }
-    [dir='rtl'] .hv-calendar-turn svg {
+    [dir='rtl'] .hv-calendar-turn:where(:not([dir='rtl'] [dir='ltr'] *)) svg {
         scale: -1 1;
     }
     .hv-calendar-grid {

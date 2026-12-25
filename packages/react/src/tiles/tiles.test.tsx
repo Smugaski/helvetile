@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { vi } from 'vitest';
 import { LiveTile, MailIcon, Tile, TileGrid, TileGroup } from '../index.js';
 import { itBehavesLikeAComponent, renderHv, setViewport } from '../test/harness.js';
@@ -103,4 +103,31 @@ it('tiles move by keyboard, keep focus and announce the move', async () => {
     ]);
     expect(screen.getByRole('link', { name: 'Mail' })).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('Mail moved to position 2 of 3');
+});
+
+it('LiveTile rests until both the pointer and focus have left', () => {
+    vi.useFakeTimers();
+    renderHv(<LiveTile title="News" href="#" interval={1000} faces={['One', 'Two']} />);
+    const tile = screen.getByRole('link');
+    const shown = () => document.querySelector('[data-state=current]')!.textContent;
+    fireEvent.focus(tile);
+    fireEvent.pointerEnter(tile);
+    fireEvent.pointerLeave(tile);
+    act(() => void vi.advanceTimersByTime(5000));
+    expect(shown()).toBe('One');
+    fireEvent.blur(tile);
+    act(() => void vi.advanceTimersByTime(1600));
+    expect(shown()).toBe('Two');
+    vi.useRealTimers();
+});
+
+it('TileGroup keeps the refs and descriptions of its tiles', () => {
+    const ref = createRef<HTMLElement>();
+    renderHv(
+        <TileGroup onReorder={() => {}}>
+            <Tile key="a" ref={ref} title="Mail" href="#" aria-describedby="mine" />
+        </TileGroup>,
+    );
+    expect(ref.current).toBe(screen.getByRole('link'));
+    expect(ref.current!.getAttribute('aria-describedby')).toMatch(/^mine .+-hint$/);
 });

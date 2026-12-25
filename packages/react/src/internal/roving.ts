@@ -1,5 +1,5 @@
 import { useCallback, useRef, type FocusEvent, type KeyboardEvent, type RefObject } from 'react';
-import { useIsoLayoutEffect } from './util.js';
+import { useIsoLayoutEffect, isRtl } from './util.js';
 
 /** Options for {@link useRovingFocus}. */
 export interface RovingOptions {
@@ -12,8 +12,6 @@ export interface RovingOptions {
     typeahead?: boolean;
     onMove?: (el: HTMLElement) => void;
 }
-
-const isRtl = (el: Element) => el.closest('[dir]')?.getAttribute('dir') === 'rtl';
 
 /**
  * Gives a group of controls a single tab stop. Arrow keys, Home, End and typing move inside it.

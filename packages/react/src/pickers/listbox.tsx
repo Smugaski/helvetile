@@ -67,10 +67,8 @@ export function Listbox(props: ListboxProps) {
                         aria-disabled={option.disabled || undefined}
                         data-active={index === active ? '' : undefined}
                         className="hv-option"
-                        // Keeps focus on the combobox, or on the list.
-                        onPointerDown={(e) => {
-                            if (e.pointerType === 'mouse') e.preventDefault();
-                        }}
+                        // Keeps focus on the combobox, or on the list. A tap sends this too.
+                        onMouseDown={(e) => e.preventDefault()}
                         onPointerMove={(e) => {
                             if (e.pointerType === 'mouse' && index !== active && !option.disabled)
                                 onActive(index);

@@ -47,6 +47,8 @@ export interface MessageBarProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
     actions?: ReactNode;
     /** Accessible name of the close button. */
     dismissLabel?: string;
+    /** Accessible name of the severity icon. */
+    severityLabel?: string;
 }
 
 /** A message that stays in the page until it is dealt with. */
@@ -58,6 +60,7 @@ export const MessageBar = forwardRef<HTMLDivElement, MessageBarProps>(
             onDismiss,
             actions,
             dismissLabel = 'Dismiss',
+            severityLabel,
             platform,
             className,
             children,
@@ -73,7 +76,10 @@ export const MessageBar = forwardRef<HTMLDivElement, MessageBarProps>(
                 data-severity={severity}
                 data-platform={usePlatform(platform)}
             >
-                <Icon label={names[severity]} className="hv-message-icon" />
+                <Icon
+                    label={severityLabel ?? names[severity as Severity]}
+                    className="hv-message-icon"
+                />
                 <div className="hv-message-text">
                     {title && <strong>{title}</strong>}
                     {children && <div>{children}</div>}
@@ -128,6 +134,10 @@ export interface ToastProviderProps {
     limit?: number;
     /** Accessible name of the toast area. */
     label?: string;
+    /** Accessible names of the severity icons, for the ones that differ from the English names. */
+    severityLabels?: Partial<Record<Severity, string>>;
+    /** Writes the accessible name of a toast's close button. */
+    formatDismiss?: (title: string) => string;
     /** Forces the desktop or phone form. */
     platform?: PlatformSetting;
 }
@@ -137,11 +147,12 @@ export function ToastProvider({
     children,
     limit = 3,
     label = 'Notifications',
+    severityLabels,
+    formatDismiss = (title) => `Dismiss: ${title}`,
     platform: platformProp,
 }: ToastProviderProps) {
     const platform = usePlatform(platformProp);
     const [items, setItems] = useState<ToastItem[]>([]);
-    const [spoken, setSpoken] = useState({ polite: '', assertive: '' });
     const next = useRef(0);
     const dismiss = useCallback(
         (id: number) =>
@@ -155,24 +166,23 @@ export function ToastProvider({
     const show = useCallback((options: ToastOptions) => {
         const id = ++next.current;
         setItems((all) => [...all, { ...options, id, open: true }]);
-        const text = [options.title, options.message].filter(Boolean).join('. ');
-        // Alternating a trailing no-break space makes an identical message announce again.
-        setSpoken((s) => {
-            const key = options.severity === 'error' ? 'assertive' : 'polite';
-            return { ...s, [key]: s[key] === text ? `${text}\u00a0` : text };
-        });
         return id;
     }, []);
     const api = useMemo(() => ({ show, dismiss }), [show, dismiss]);
+    // One element per toast, so that several at once, or the same text again, are all read out.
+    const spoken = (urgent: boolean) =>
+        items
+            .filter((t) => (t.severity === 'error') === urgent)
+            .map((t) => <div key={t.id}>{[t.title, t.message].filter(Boolean).join('. ')}</div>);
     return (
         <ToastContext.Provider value={api}>
             {children}
             <Portal live>
-                <div className="hv-sr-only" role="status" aria-live="polite">
-                    {spoken.polite}
+                <div className="hv-sr-only" role="status" aria-live="polite" aria-atomic="false">
+                    {spoken(false)}
                 </div>
-                <div className="hv-sr-only" role="alert">
-                    {spoken.assertive}
+                <div className="hv-sr-only" role="alert" aria-atomic="false">
+                    {spoken(true)}
                 </div>
                 {items.length > 0 && (
                     <div
@@ -186,6 +196,8 @@ export function ToastProvider({
                                 key={t.id}
                                 toast={t}
                                 platform={platform}
+                                names={{ ...names, ...severityLabels }}
+                                dismissLabel={formatDismiss(t.title)}
                                 dismiss={dismiss}
                                 remove={remove}
                             />
@@ -201,11 +213,15 @@ export function ToastProvider({
 function ToastView({
     toast,
     platform,
+    names: labels,
+    dismissLabel,
     dismiss,
     remove,
 }: {
     toast: ToastItem;
     platform: Platform;
+    names: Record<Severity, string>;
+    dismissLabel: string;
     dismiss: (id: number) => void;
     remove: (id: number) => void;
 }) {
@@ -266,9 +282,9 @@ function ToastView({
                 if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
             }}
         >
-            {(icon ?? (Icon && <Icon label={names[severity]} />)) && (
+            {(icon ?? (Icon && <Icon label={labels[severity]} />)) && (
                 <span className="hv-toast-icon">
-                    {icon ?? (Icon && <Icon label={names[severity]} />)}
+                    {icon ?? (Icon && <Icon label={labels[severity]} />)}
                 </span>
             )}
             {onClick ? (
@@ -288,7 +304,7 @@ function ToastView({
             <button
                 type="button"
                 className="hv-close"
-                aria-label={`Dismiss: ${title}`}
+                aria-label={dismissLabel}
                 onClick={() => dismiss(id)}
             >
                 <CloseIcon size={14} />

@@ -1,14 +1,26 @@
 'use client';
-import { forwardRef, useRef, useState, type KeyboardEvent } from 'react';
+import {
+    forwardRef,
+    useEffect,
+    useRef,
+    useState,
+    type HTMLAttributes,
+    type KeyboardEvent,
+} from 'react';
 import { CheckIcon, ChevronDownIcon, CloseIcon } from '../icons/index.js';
 import { IconButton } from '../buttons/Button.js';
 import { Field, type FieldLayoutProps } from '../inputs/Field.js';
-import { useControlled, useFormReset, useMergedRef } from '../internal/util.js';
+import { useControlled, useEvent, useFormReset, useMergedRef } from '../internal/util.js';
 import { Modal, Popup } from '../overlays/base.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
 import { Listbox, moveActive, nextEnabled, type SelectOption } from './listbox.js';
 
-interface SelectBase extends FieldLayoutProps {
+type NativeButton = Omit<
+    HTMLAttributes<HTMLButtonElement>,
+    'defaultValue' | 'onChange' | 'className' | 'style' | 'children' | 'id' | 'aria-label'
+>;
+
+interface SelectBase extends NativeButton, FieldLayoutProps {
     /** The choices. */
     options: SelectOption[];
     /** Text shown while nothing is chosen. */
@@ -83,6 +95,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         platform: platformProp,
         className,
         style,
+        ...rest
     } = useComponentProps('Select', props);
     const platform = usePlatform(platformProp);
     const own = useRef<HTMLButtonElement>(null);
@@ -131,6 +144,14 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         if (pending) setPending(ordered);
         else setSelected(ordered);
     };
+    // Choices made on the phone page stay when the window grows and the page goes away.
+    const keep = useEvent(() => {
+        if (pending) setSelected(pending);
+        setPending(null);
+    });
+    useEffect(() => {
+        if (!fullScreen) keep();
+    }, [fullScreen, keep]);
     const done = () => {
         if (pending) setSelected(pending);
         hide();
@@ -203,6 +224,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                 return (
                     <>
                         <button
+                            {...rest}
                             ref={merged}
                             id={control.id}
                             type="button"
@@ -223,9 +245,18 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                             className="hv-select"
                             data-open={open ? '' : undefined}
                             data-replaced={inPlace ? '' : undefined}
-                            onClick={() => (open ? hide() : show())}
-                            onKeyDown={onKeyDown}
-                            onBlur={() => {
+                            onClick={(e) => {
+                                rest.onClick?.(e);
+                                if (e.defaultPrevented) return;
+                                if (open) hide();
+                                else show();
+                            }}
+                            onKeyDown={(e) => {
+                                rest.onKeyDown?.(e);
+                                if (!e.defaultPrevented) onKeyDown(e);
+                            }}
+                            onBlur={(e) => {
+                                rest.onBlur?.(e);
                                 if (inPlace) hide();
                             }}
                         >
@@ -239,7 +270,13 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                         </button>
                         {name &&
                             selected.map((v) => (
-                                <input key={v} type="hidden" name={name} value={v} />
+                                <input
+                                    key={v}
+                                    type="hidden"
+                                    name={name}
+                                    value={v}
+                                    disabled={disabled}
+                                />
                             ))}
                         {inPlace && <Listbox {...list} className="hv-listbox-inline" />}
                         <Popup

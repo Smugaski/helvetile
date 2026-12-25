@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type RefObject } from 'react';
-import { clamp, useIsoLayoutEffect } from './util.js';
+import { clamp, isRtl, useIsoLayoutEffect } from './util.js';
 
 /** A side of the anchor. */
 export type Side = 'top' | 'bottom' | 'left' | 'right';
@@ -82,7 +82,8 @@ export function computePosition(
  * @param anchorRef - Element or point to sit beside.
  * @param boxRef - The floating box.
  * @param options - Whether it is open, and how to place it.
- * @returns Styles for the box and the side it ended up on.
+ * @returns Styles for the box and the side it ended up on. The box is transparent until it is
+ * measured, not hidden, because hidden elements cannot take focus.
  */
 export function usePosition(
     anchorRef: RefObject<Element | VirtualAnchor | null>,
@@ -92,8 +93,7 @@ export function usePosition(
         placement = 'bottom-start',
         matchWidth = false,
         gap,
-        rtl,
-    }: { open: boolean; placement?: Placement; matchWidth?: boolean; gap?: number; rtl?: boolean },
+    }: { open: boolean; placement?: Placement; matchWidth?: boolean; gap?: number },
 ): { style: CSSProperties; side: Side } {
     const [pos, setPos] = useState<{
         left: number;
@@ -117,7 +117,7 @@ export function usePosition(
                     height: window.innerHeight,
                 },
                 placement,
-                { gap, rtl },
+                { gap, rtl: isRtl(box) },
             );
             const value = { ...next, width: matchWidth ? a.width : undefined };
             setPos((old) =>
@@ -140,11 +140,11 @@ export function usePosition(
             window.removeEventListener('scroll', update, true);
             window.removeEventListener('resize', update);
         };
-    }, [open, placement, matchWidth, gap, rtl, anchorRef, boxRef]);
+    }, [open, placement, matchWidth, gap, anchorRef, boxRef]);
     return {
         side: pos?.side ?? (placement.split('-')[0] as Side),
         style: pos
             ? { position: 'fixed', left: pos.left, top: pos.top, minWidth: pos.width }
-            : { position: 'fixed', left: 0, top: 0, visibility: 'hidden' },
+            : { position: 'fixed', left: 0, top: 0, opacity: 0 },
     };
 }

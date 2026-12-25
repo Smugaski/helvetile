@@ -10,7 +10,7 @@ export function Example({ component, info }: { component: string; info: ExampleI
     const narrow = usePlatform() === 'phone';
     const [phone, setPhone] = useState(false);
     const [code, setCode] = useState(false);
-    const query = new URLSearchParams({ mode, accent, dir });
+    const query = new URLSearchParams({ mode, accent, dir: dir ?? 'ltr' });
     const { Component } = info;
     return (
         <section className="example" aria-labelledby={`example-${info.id}`}>

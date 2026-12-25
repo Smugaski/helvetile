@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import {
@@ -151,4 +151,21 @@ it('Tag names what it removes', async () => {
     renderHv(<Tag onRemove={remove}>Rock</Tag>);
     await userEvent.click(screen.getByRole('button', { name: 'Remove Rock' }));
     expect(remove).toHaveBeenCalledOnce();
+});
+
+it('TreeView steps over a disabled first child', async () => {
+    const nodes = [
+        {
+            id: 'p',
+            label: 'Parent',
+            children: [
+                { id: 'd', label: 'Locked', disabled: true },
+                { id: 'e', label: 'Open' },
+            ],
+        },
+    ];
+    renderHv(<TreeView label="Files" defaultExpanded={['p']} nodes={nodes} />);
+    act(() => screen.getByRole('treeitem', { name: 'Parent' }).focus());
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('treeitem', { name: 'Open' })).toHaveFocus();
 });

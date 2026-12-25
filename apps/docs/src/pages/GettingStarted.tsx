@@ -32,6 +32,16 @@ createRoot(document.getElementById('root')!).render(
                 Also set the viewport in your HTML, or phones will report a desktop width and get
                 the desktop form.
             </p>
+            <p>
+                Helvetile's styles sit in a cascade layer, so your own CSS always wins. That
+                includes resets: a reset outside a layer, such as Tailwind 3's preflight, also
+                removes padding and borders from the components. Put such a reset in a layer that
+                comes before <code>hv</code>.
+            </p>
+            <p>
+                For right-to-left text, set <code>dir="rtl"</code> on your page, or on a{' '}
+                <code>ThemeProvider</code> to turn only one part around.
+            </p>
             <Code
                 label="Viewport tag"
                 source={`<meta name="viewport" content="width=device-width, initial-scale=1" />`}

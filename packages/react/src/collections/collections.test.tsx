@@ -1,7 +1,15 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
-import { FlipView, List, ListItem, ListView, LongListSelector, SemanticZoom } from '../index.js';
+import {
+    FlipView,
+    List,
+    ListItem,
+    ListView,
+    LongListSelector,
+    SemanticZoom,
+    ThemeProvider,
+} from '../index.js';
 import { itBehavesLikeAComponent, renderHv } from '../test/harness.js';
 
 const names = ['Ann', 'Bo', 'Cy', 'Di', 'Ed'];
@@ -139,4 +147,30 @@ it('FlipView moves, announces its position and hides the other slides', async ()
     await user.keyboard('{ArrowRight}');
     expect(screen.getByRole('status')).toHaveTextContent('2 of 2');
     expect(screen.getByText('two').parentElement).not.toHaveAttribute('inert');
+});
+
+it('FlipView shows the last item when the one on show is removed', () => {
+    const view = (count: number) => (
+        <ThemeProvider>
+            <FlipView label="Photos" defaultIndex={4}>
+                {Array.from({ length: count }, (_, i) => (
+                    <div key={i}>slide {i}</div>
+                ))}
+            </FlipView>
+        </ThemeProvider>
+    );
+    const { rerender, container } = render(view(5));
+    rerender(view(2));
+    expect(screen.getByRole('status')).toHaveTextContent('2 of 2');
+    expect(container.querySelectorAll('.hv-flip-slide:not([inert])')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeEnabled();
+});
+
+it('a forced form reaches the items of a List', () => {
+    renderHv(
+        <List platform="phone">
+            <ListItem title="Row" onClick={() => {}} />
+        </List>,
+    );
+    expect(screen.getByRole('button')).toHaveAttribute('data-platform', 'phone');
 });

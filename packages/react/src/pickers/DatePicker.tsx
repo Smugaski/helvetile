@@ -102,6 +102,8 @@ function PickerButton({
 }
 
 interface PickerBase extends FieldLayoutProps {
+    /** Text of the phone's button while nothing is chosen. */
+    placeholder?: string;
     /** BCP 47 locale for names and order. Defaults to the device's. */
     locale?: string;
     /** Form field name. */
@@ -159,6 +161,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
             id,
             'aria-label': ariaLabel,
             partLabels = { day: 'Day', month: 'Month', year: 'Year' },
+            placeholder = 'Choose a date',
             doneLabel = 'Done',
             cancelLabel = 'Cancel',
             platform: platformProp,
@@ -235,7 +238,12 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                 {(control) => (
                     <>
                         {name && (
-                            <input type="hidden" name={name} value={value ? isoDate(value) : ''} />
+                            <input
+                                type="hidden"
+                                name={name}
+                                value={value ? isoDate(value) : ''}
+                                disabled={disabled}
+                            />
                         )}
                         {platform === 'desktop' ? (
                             <div
@@ -268,7 +276,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                                 control={control}
                                 buttonRef={null}
                                 label={label}
-                                text={value ? full.format(value) : 'Choose a date'}
+                                text={value ? full.format(value) : placeholder}
                                 empty={!value}
                                 open={draft !== null}
                                 disabled={disabled}
@@ -370,6 +378,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
             id,
             'aria-label': ariaLabel,
             partLabels = { hour: 'Hour', minute: 'Minute', period: 'AM or PM' },
+            placeholder = 'Choose a time',
             doneLabel = 'Done',
             cancelLabel = 'Cancel',
             platform: platformProp,
@@ -437,7 +446,7 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
                   minute: '2-digit',
                   hour12: twelve,
               }).format(new Date(2024, 0, 1, time.hour, time.minute))
-            : 'Choose a time';
+            : placeholder;
         return (
             <Field
                 {...field}
@@ -448,7 +457,14 @@ export const TimePicker = forwardRef<HTMLDivElement, TimePickerProps>(
             >
                 {(control) => (
                     <>
-                        {name && <input type="hidden" name={name} value={value ?? ''} />}
+                        {name && (
+                            <input
+                                type="hidden"
+                                name={name}
+                                value={value ?? ''}
+                                disabled={disabled}
+                            />
+                        )}
                         {platform === 'desktop' ? (
                             <div
                                 role="group"

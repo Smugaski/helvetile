@@ -8,7 +8,15 @@ import {
     type ReactNode,
 } from 'react';
 import { ChevronRightIcon } from '../icons/index.js';
-import { cx, on, useControlled, useDomId, useMergedRef, type BaseProps } from '../internal/util.js';
+import {
+    cx,
+    on,
+    useControlled,
+    useDomId,
+    useMergedRef,
+    type BaseProps,
+    isRtl,
+} from '../internal/util.js';
 import { useRovingFocus } from '../internal/roving.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
 
@@ -86,13 +94,15 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(function Tre
     const onItemKey = (e: KeyboardEvent<HTMLDivElement>, node: TreeNode) => {
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         const el = e.currentTarget;
-        const rtl = el.closest('[dir]')?.getAttribute('dir') === 'rtl';
+        const rtl = isRtl(el);
         const open = expanded.includes(node.id);
         const parent = !!node.children?.length;
         if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
             if (parent && !open) toggle(node.id, true);
             else if (parent)
-                el.nextElementSibling?.querySelector<HTMLElement>('[role=treeitem]')?.focus();
+                el.nextElementSibling
+                    ?.querySelector<HTMLElement>('[role=treeitem]:not([aria-disabled=true])')
+                    ?.focus();
         } else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
             if (parent && open) toggle(node.id, false);
             else
