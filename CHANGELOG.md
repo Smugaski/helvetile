@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- `MosaicTile` no longer flashes an empty square. It loads its pictures first, leaves out broken ones, and keeps the old picture in place while the new one turns over it.
+
 ## 0.2.0
 
 - `LiveTile` turns over when the text of its face changes, and turns to another face that has news.
