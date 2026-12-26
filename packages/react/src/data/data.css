@@ -67,9 +67,11 @@
     .hv-table [data-align='center'] > .hv-table-sort {
         justify-content: center;
     }
-    .hv-table-sort:hover {
-        color: var(--hv-foreground);
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-table-sort:hover {
+            color: var(--hv-foreground);
+            background: var(--hv-hover);
+        }
     }
     .hv-table-sort:focus-visible {
         outline-offset: -2px;
@@ -77,15 +79,22 @@
     .hv-table-arrow {
         opacity: 0;
     }
-    .hv-table-sort:is(:hover, :focus-visible) .hv-table-arrow {
+    .hv-table-sort:focus-visible .hv-table-arrow {
         opacity: 0.5;
+    }
+    @media (hover: hover) {
+        .hv-table-sort:hover .hv-table-arrow {
+            opacity: 0.5;
+        }
     }
     .hv-table .hv-table-arrow[data-on] {
         opacity: 1;
         color: var(--hv-accent-text);
     }
-    .hv-table[data-platform='desktop'] tbody tr:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-table[data-platform='desktop'] tbody tr:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-table tbody tr[data-selected] {
         background: color-mix(in srgb, var(--hv-accent) 22%, transparent);
@@ -161,8 +170,10 @@
         user-select: none;
         -webkit-user-select: none;
     }
-    .hv-tree-item:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-tree-item:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-tree-item[aria-selected='true'] {
         background: var(--hv-accent);
@@ -215,8 +226,10 @@
     :is(a, button).hv-card {
         cursor: pointer;
     }
-    :is(a, button).hv-card:hover {
-        outline: 3px solid color-mix(in srgb, var(--hv-foreground) 35%, transparent);
+    @media (hover: hover) {
+        :is(a, button).hv-card:hover {
+            outline: 3px solid color-mix(in srgb, var(--hv-foreground) 35%, transparent);
+        }
     }
     :is(a, button).hv-card:focus-visible {
         outline: 3px solid var(--hv-foreground);
@@ -319,9 +332,11 @@
         border: 0;
         cursor: pointer;
     }
-    .hv-tag-remove:hover {
-        background: var(--hv-foreground);
-        color: var(--hv-background);
+    @media (hover: hover) {
+        .hv-tag-remove:hover {
+            background: var(--hv-foreground);
+            color: var(--hv-background);
+        }
     }
     .hv-tag-remove:focus-visible {
         outline-offset: -2px;

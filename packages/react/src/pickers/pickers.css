@@ -13,8 +13,10 @@
         border: 2px solid var(--hv-field-border);
         cursor: pointer;
     }
-    .hv-select:hover {
-        background: #fff;
+    @media (hover: hover) {
+        .hv-select:hover {
+            background: #fff;
+        }
     }
     .hv-select[data-open] {
         border-color: var(--hv-accent);
@@ -293,8 +295,10 @@
         border: 0;
         cursor: pointer;
     }
-    .hv-calendar-turn:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-calendar-turn:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-calendar-turn:active {
         background: var(--hv-foreground);
@@ -333,8 +337,10 @@
     .hv-calendar-day[data-other] {
         color: var(--hv-subtle);
     }
-    .hv-calendar-day:hover {
-        border-color: var(--hv-border);
+    @media (hover: hover) {
+        .hv-calendar-day:hover {
+            border-color: var(--hv-border);
+        }
     }
     .hv-calendar-day[aria-current] {
         border-color: var(--hv-accent-text);

@@ -26,8 +26,10 @@
         display: flex;
         inline-size: 100%;
     }
-    .hv-button:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-button:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-button:active,
     .hv-button[aria-current]:not([aria-current='false']),
@@ -40,18 +42,22 @@
         color: var(--hv-accent-foreground);
         border-color: var(--hv-accent);
     }
-    .hv-button[data-variant='primary']:hover {
-        background: var(--hv-accent-hover);
-        border-color: var(--hv-accent-hover);
+    @media (hover: hover) {
+        .hv-button[data-variant='primary']:hover {
+            background: var(--hv-accent-hover);
+            border-color: var(--hv-accent-hover);
+        }
     }
     .hv-button[data-variant='danger'] {
         background: #c4120a;
         color: #fff;
         border-color: #c4120a;
     }
-    .hv-button[data-variant='danger']:hover {
-        background: #a30f08;
-        border-color: #a30f08;
+    @media (hover: hover) {
+        .hv-button[data-variant='danger']:hover {
+            background: #a30f08;
+            border-color: #a30f08;
+        }
     }
     .hv-button:is([data-variant='primary'], [data-variant='danger']):active {
         background: var(--hv-foreground);
@@ -89,15 +95,6 @@
         border-color: var(--hv-foreground);
         color: var(--hv-accent-foreground);
     }
-    @media (hover: none) {
-        .hv-button[data-variant='standard']:hover:not(
-                :active,
-                [aria-pressed='true'],
-                [aria-current]
-            ) {
-            background: transparent;
-        }
-    }
 
     .hv-icon-button {
         position: relative;
@@ -127,8 +124,10 @@
         inline-size: 15px;
         block-size: 15px;
     }
-    .hv-icon-button:hover {
-        background: color-mix(in srgb, currentColor 16%, transparent);
+    @media (hover: hover) {
+        .hv-icon-button:hover {
+            background: color-mix(in srgb, currentColor 16%, transparent);
+        }
     }
     .hv-icon-button:active,
     .hv-icon-button[aria-pressed='true'] {
@@ -175,9 +174,11 @@
         cursor: pointer;
         font-weight: 600;
     }
-    .hv-hyperlink:hover {
-        color: var(--hv-foreground);
-        text-decoration: underline;
+    @media (hover: hover) {
+        .hv-hyperlink:hover {
+            color: var(--hv-foreground);
+            text-decoration: underline;
+        }
     }
     .hv-hyperlink:active {
         color: var(--hv-subtle);

@@ -59,11 +59,15 @@
         margin-block: auto;
         font-size: var(--hv-type-body-size);
     }
-    .hv-command:hover .hv-command-label:only-child {
-        text-decoration: underline;
+    @media (hover: hover) {
+        .hv-command:hover .hv-command-label:only-child {
+            text-decoration: underline;
+        }
     }
-    .hv-command:hover .hv-command-ring {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-command:hover .hv-command-ring {
+            background: var(--hv-hover);
+        }
     }
     .hv-command:active .hv-command-ring,
     .hv-command[aria-pressed='true'] .hv-command-ring {
@@ -97,8 +101,10 @@
         border: 0;
         cursor: pointer;
     }
-    .hv-app-bar-more:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-app-bar-more:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-app-bar[data-minimal] .hv-app-bar-row {
         min-block-size: 25px;
@@ -195,8 +201,10 @@
         white-space: nowrap;
         cursor: pointer;
     }
-    .hv-tool:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-tool:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-tool:active,
     .hv-tool[aria-pressed='true'] {
@@ -258,8 +266,10 @@
         border-block-end: 4px solid transparent;
         border-block-start: 4px solid transparent;
     }
-    .hv-nav-link:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-nav-link:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-nav-link:active {
         background: var(--hv-foreground);
@@ -369,8 +379,10 @@
         color: var(--hv-subtle);
         cursor: pointer;
     }
-    .hv-tab:hover {
-        color: var(--hv-foreground);
+    @media (hover: hover) {
+        .hv-tab:hover {
+            color: var(--hv-foreground);
+        }
     }
     .hv-tab[aria-selected='true'] {
         color: var(--hv-foreground);
@@ -396,7 +408,12 @@
         text-transform: uppercase;
     }
     .hv-tabs[data-platform='phone'] .hv-tabs-window {
-        overflow: hidden;
+        overflow: auto hidden;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+    .hv-tabs[data-platform='phone'] .hv-tabs-window::-webkit-scrollbar {
+        display: none;
     }
     .hv-tabs[data-platform='phone'] .hv-tabs-list {
         flex-wrap: nowrap;
@@ -417,6 +434,8 @@
     .hv-tabs[data-platform='phone'] .hv-tab-panel {
         padding: 12px 18px;
         min-block-size: 200px;
+        /* A panel that scrolls by itself does not get this from its parent. */
+        touch-action: pan-y pinch-zoom;
     }
 
     .hv-hub {
@@ -450,8 +469,10 @@
         text-transform: inherit;
         cursor: pointer;
     }
-    .hv-hub-title button:hover {
-        color: var(--hv-accent-text);
+    @media (hover: hover) {
+        .hv-hub-title button:hover {
+            color: var(--hv-accent-text);
+        }
     }
     [dir='rtl'] .hv-hub-title:where(:not([dir='rtl'] [dir='ltr'] *)) svg {
         scale: -1 1;
@@ -570,9 +591,11 @@
         color: var(--hv-accent-text);
         text-decoration: none;
     }
-    .hv-crumbs a:hover {
-        text-decoration: underline;
-        color: var(--hv-foreground);
+    @media (hover: hover) {
+        .hv-crumbs a:hover {
+            text-decoration: underline;
+            color: var(--hv-foreground);
+        }
     }
     .hv-crumbs[data-platform='phone'] a {
         display: inline-flex;
@@ -599,8 +622,10 @@
         border: 0;
         cursor: pointer;
     }
-    .hv-page:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-page:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-page:active {
         background: var(--hv-foreground);
@@ -659,8 +684,10 @@
     button.hv-step {
         cursor: pointer;
     }
-    button.hv-step:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        button.hv-step:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-step-number {
         display: inline-flex;
@@ -736,8 +763,10 @@
         border: 0;
         cursor: pointer;
     }
-    .hv-expander-header:hover {
-        background: color-mix(in srgb, var(--hv-foreground) 20%, transparent);
+    @media (hover: hover) {
+        .hv-expander-header:hover {
+            background: color-mix(in srgb, var(--hv-foreground) 20%, transparent);
+        }
     }
     .hv-expander-header:active {
         background: var(--hv-foreground);

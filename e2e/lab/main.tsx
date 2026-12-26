@@ -237,6 +237,21 @@ const scenes: Record<string, () => ReactElement> = {
             ]}
         />
     ),
+    /** More headers than fit, over panels that scroll by themselves. */
+    LongPivot: () => (
+        <>
+            <style>{'[role=tabpanel] { height: 300px; overflow-y: auto; }'}</style>
+            <Tabs
+                label="mail"
+                onChange={(value) => log(value)}
+                items={['unassigned', 'mine', 'unread', 'everything', 'closed'].map((value) => ({
+                    value,
+                    label: value,
+                    content: <div style={{ height: 900 }}>{`${value} mail`}</div>,
+                }))}
+            />
+        </>
+    ),
     SwipeInDialog: () => (
         <Tabs
             label="mail"

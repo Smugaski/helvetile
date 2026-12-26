@@ -36,8 +36,14 @@
         color: var(--hv-field-foreground);
         border: 2px solid var(--hv-field-border);
     }
-    .hv-input-box:hover {
-        border-color: color-mix(in srgb, var(--hv-field-border) 60%, var(--hv-field-foreground));
+    @media (hover: hover) {
+        .hv-input-box:hover {
+            border-color: color-mix(
+                in srgb,
+                var(--hv-field-border) 60%,
+                var(--hv-field-foreground)
+            );
+        }
     }
     .hv-input-box:focus-within {
         background: #fff;
@@ -100,9 +106,11 @@
         color: inherit;
         cursor: pointer;
     }
-    .hv-input-button:hover {
-        background: #dedede;
-        color: #000;
+    @media (hover: hover) {
+        .hv-input-button:hover {
+            background: #dedede;
+            color: #000;
+        }
     }
     .hv-input-button:active,
     .hv-input-button[aria-pressed='true'] {
@@ -120,9 +128,11 @@
         background: var(--hv-accent);
         color: var(--hv-accent-foreground);
     }
-    .hv-input-search:hover {
-        background: var(--hv-accent-hover);
-        color: var(--hv-accent-foreground);
+    @media (hover: hover) {
+        .hv-input-search:hover {
+            background: var(--hv-accent-hover);
+            color: var(--hv-accent-foreground);
+        }
     }
     .hv-input-search:focus-visible {
         outline-color: var(--hv-accent-foreground);
@@ -192,8 +202,10 @@
         border: 2px solid var(--hv-field-border);
         cursor: inherit;
     }
-    .hv-choice:hover :is(.hv-check-input, .hv-radio-input):enabled {
-        background: #fff;
+    @media (hover: hover) {
+        .hv-choice:hover :is(.hv-check-input, .hv-radio-input):enabled {
+            background: #fff;
+        }
     }
     .hv-choice:active :is(.hv-check-input, .hv-radio-input):enabled {
         background: var(--hv-accent);
@@ -544,8 +556,10 @@
         border: 2px solid var(--hv-foreground);
         font-weight: 600;
     }
-    .hv-file:hover .hv-file-button {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-file:hover .hv-file-button {
+            background: var(--hv-hover);
+        }
     }
     .hv-file:active .hv-file-button,
     .hv-file[data-over] .hv-file-button {

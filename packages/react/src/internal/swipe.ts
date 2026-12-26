@@ -41,7 +41,7 @@ export function useSwipe({ axis, onMove, onEnd, onCancel, disabled }: SwipeOptio
     const delta = (e: PointerEvent) =>
         axis === 'x' ? e.clientX - drag.current!.x : e.clientY - drag.current!.y;
     return {
-        style: { touchAction: axis === 'x' ? 'pan-y' : 'pan-x' } as CSSProperties,
+        style: { touchAction: `${axis === 'x' ? 'pan-y' : 'pan-x'} pinch-zoom` } as CSSProperties,
         onPointerDown(e: PointerEvent<HTMLElement>) {
             suppress.current = false;
             if (

@@ -68,8 +68,10 @@
         text-underline-offset: 0.15em;
         text-decoration-thickness: 1px;
     }
-    .hv-link:hover {
-        color: var(--hv-foreground);
+    @media (hover: hover) {
+        .hv-link:hover {
+            color: var(--hv-foreground);
+        }
     }
     .hv-link:active {
         color: var(--hv-subtle);

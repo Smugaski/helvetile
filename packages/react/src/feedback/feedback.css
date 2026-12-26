@@ -149,8 +149,10 @@
         border: 0;
         cursor: pointer;
     }
-    .hv-close:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-close:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-close:active {
         background: var(--hv-foreground);
@@ -257,9 +259,15 @@
         color: var(--hv-accent-foreground);
         border-color: var(--hv-accent-foreground);
     }
-    .hv-toast-action .hv-button:is(:hover, :active) {
+    .hv-toast-action .hv-button:active {
         background: var(--hv-accent-foreground);
         color: var(--hv-accent);
+    }
+    @media (hover: hover) {
+        .hv-toast-action .hv-button:hover {
+            background: var(--hv-accent-foreground);
+            color: var(--hv-accent);
+        }
     }
     .hv-toast .hv-close {
         align-self: flex-start;

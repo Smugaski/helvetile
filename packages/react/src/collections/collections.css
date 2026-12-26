@@ -20,8 +20,10 @@
     :is(a, button).hv-list-item {
         cursor: pointer;
     }
-    :is(a, button).hv-list-item:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        :is(a, button).hv-list-item:hover {
+            background: var(--hv-hover);
+        }
     }
     :is(a, button).hv-list-item:active {
         background: var(--hv-foreground);
@@ -88,8 +90,10 @@
         user-select: none;
         -webkit-user-select: none;
     }
-    .hv-list-cell[data-interactive]:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        .hv-list-cell[data-interactive]:hover {
+            background: var(--hv-hover);
+        }
     }
     .hv-list-cell[data-active] {
         outline: 2px solid var(--hv-foreground);
@@ -152,9 +156,11 @@
         line-height: 1;
         cursor: pointer;
     }
-    .hv-long-header button:hover {
-        background: var(--hv-accent);
-        color: var(--hv-accent-foreground);
+    @media (hover: hover) {
+        .hv-long-header button:hover {
+            background: var(--hv-accent);
+            color: var(--hv-accent-foreground);
+        }
     }
     .hv-long-item {
         display: block;
@@ -168,8 +174,10 @@
     button.hv-long-item {
         cursor: pointer;
     }
-    button.hv-long-item:hover {
-        background: var(--hv-hover);
+    @media (hover: hover) {
+        button.hv-long-item:hover {
+            background: var(--hv-hover);
+        }
     }
     button.hv-long-item:focus-visible {
         outline-offset: -2px;
@@ -210,8 +218,10 @@
         line-height: 1;
         cursor: pointer;
     }
-    .hv-jump-tile:hover {
-        background: var(--hv-accent-hover);
+    @media (hover: hover) {
+        .hv-jump-tile:hover {
+            background: var(--hv-accent-hover);
+        }
     }
     .hv-jump-tile:disabled {
         background: #333;
@@ -262,9 +272,11 @@
         border: 2px solid var(--hv-border);
         cursor: pointer;
     }
-    .hv-zoom-button:hover {
-        background: var(--hv-foreground);
-        color: var(--hv-background);
+    @media (hover: hover) {
+        .hv-zoom-button:hover {
+            background: var(--hv-foreground);
+            color: var(--hv-background);
+        }
     }
     .hv-zoom[data-platform='phone'] .hv-zoom-button {
         inline-size: 44px;
@@ -326,8 +338,10 @@
     .hv-flip-arrow[data-direction='next'] {
         inset-inline-end: 0;
     }
-    .hv-flip-arrow:hover {
-        background: #000;
+    @media (hover: hover) {
+        .hv-flip-arrow:hover {
+            background: #000;
+        }
     }
     .hv-flip-arrow:active {
         background: #fff;

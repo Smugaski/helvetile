@@ -30,8 +30,10 @@
     :is(a, button).hv-tile {
         cursor: pointer;
     }
-    :is(a, button).hv-tile:hover {
-        outline: 3px solid color-mix(in srgb, var(--hv-foreground) 35%, transparent);
+    @media (hover: hover) {
+        :is(a, button).hv-tile:hover {
+            outline: 3px solid color-mix(in srgb, var(--hv-foreground) 35%, transparent);
+        }
     }
     :is(a, button).hv-tile:focus-visible {
         outline: 3px solid var(--hv-foreground);

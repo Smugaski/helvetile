@@ -167,8 +167,10 @@
         inline-size: 32px;
         block-size: 32px;
     }
-    .hv-charm:hover {
-        background: #333;
+    @media (hover: hover) {
+        .hv-charm:hover {
+            background: #333;
+        }
     }
     .hv-charm:active {
         background: #fff;

@@ -275,6 +275,50 @@ test.describe('phone', () => {
         expect(await events(page)).toEqual(['toggle true', 'flip 1', 'tab b']);
     });
 
+    for (const query of ['', '&rtl']) {
+        test(`pivot headers scroll under a finger${query}`, async ({ page }) => {
+            await open(page, 'LongPivot', query);
+            const side = query ? -1 : 1;
+            const headers = page.locator('.hv-tabs-window');
+            const last = page.getByRole('tab', { name: 'closed' });
+            await expect(last).not.toBeInViewport();
+            await expect(async () => {
+                await drag(
+                    page,
+                    await middle(headers, 120 * side),
+                    await middle(headers, -120 * side),
+                );
+                await expect(last).toBeInViewport({ ratio: 0.5, timeout: 300 });
+            }).toPass();
+            expect(await events(page)).toEqual([]);
+
+            // The chosen header comes to the start, with nothing scrolled any more.
+            await last.tap();
+            expect(await events(page)).toEqual(['closed']);
+            await expect.poll(() => headers.evaluate((el) => el.scrollLeft)).toBe(0);
+            await expect(last).toBeInViewport({ ratio: 1 });
+        });
+    }
+
+    test('a swipe turns a pivot whose panels scroll', async ({ page }) => {
+        await open(page, 'LongPivot');
+        const panel = page.getByRole('tabpanel');
+        await drag(page, await middle(panel, 0, 100), await middle(panel, 0, -100));
+        await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(50);
+        expect(await events(page)).toEqual([]);
+        await drag(page, await middle(panel, 150), await middle(panel, -150));
+        expect(await events(page)).toEqual(['mine']);
+    });
+
+    test('a tapped button does not stay highlighted', async ({ page }) => {
+        await open(page, 'AppBar');
+        const dots = page.getByRole('button', { name: 'More commands' });
+        await dots.tap();
+        await dots.tap();
+        await expect(dots).toHaveAttribute('aria-expanded', 'false');
+        await expect(dots).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    });
+
     test('a swipe in a dialog does not turn the tabs behind it', async ({ page }) => {
         await open(page, 'SwipeInDialog');
         const body = page.getByText('body');

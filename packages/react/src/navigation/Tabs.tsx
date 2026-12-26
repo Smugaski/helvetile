@@ -47,7 +47,7 @@ export interface TabsProps
 
 /**
  * Switches between views of the same thing. Phones get the Windows Phone Pivot: large headers
- * that slide to the start edge and wrap round, and panels you swipe between.
+ * that scroll, slide to the start edge when chosen and wrap round, and panels you swipe between.
  */
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, ref) {
     const {
@@ -67,6 +67,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, r
     const id = useDomId();
     const own = useRef<HTMLDivElement>(null);
     const merged = useMergedRef(own, ref);
+    const strip = useRef<HTMLDivElement>(null);
     const list = useRef<HTMLDivElement>(null);
     const panel = useRef<HTMLDivElement>(null);
     const [value, setValue] = useControlled(valueProp, defaultValue, onChange);
@@ -91,9 +92,12 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, r
         shown.current = value;
         if (panel.current) play(panel.current, 'enterContent');
         const now = lefts.current.get(value);
+        // The new header comes first, so the row goes back to its start.
+        const scrolled = strip.current?.scrollLeft ?? 0;
+        if (phone && strip.current) strip.current.scrollLeft = 0;
         if (!phone || prefersReducedMotion() || before === undefined || now === undefined) return;
         list.current?.animate?.(
-            [{ transform: `translateX(${before - now}px)` }, { transform: 'none' }],
+            [{ transform: `translateX(${before - scrolled - now}px)` }, { transform: 'none' }],
             { duration: 367, easing: 'cubic-bezier(0.1, 0.9, 0.2, 1)' },
         );
     });
@@ -122,7 +126,7 @@ export const Tabs = forwardRef<HTMLDivElement, TabsProps>(function Tabs(props, r
     return (
         <div {...rest} ref={merged} className={cx('hv-tabs', className)} data-platform={platform}>
             {title && <div className="hv-tabs-title">{title}</div>}
-            <div className="hv-tabs-window">
+            <div ref={strip} className="hv-tabs-window">
                 <div
                     ref={list}
                     role="tablist"
