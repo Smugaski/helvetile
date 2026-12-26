@@ -15,7 +15,7 @@ import {
     MusicIcon,
     List,
     ListItem,
-    PeopleIcon,
+    MosaicTile,
     PhoneIcon,
     Rating,
     SearchIcon,
@@ -31,6 +31,9 @@ import {
     Tile,
     TileGrid,
     TileGroup,
+    TileChart,
+    TileFigure,
+    TileText,
     ToggleSwitch,
     Typography,
 } from 'helvetile';
@@ -44,15 +47,12 @@ import { dunes, lake, night } from '../../apps/docs/src/pictures';
 
 const open = () => {};
 
-/** A few lines of text on a tile. */
-const Lines = ({ title, children }: { title: string; children: ReactNode }) => (
-    <>
-        <Typography variant="title" as="span">
-            {title}
-        </Typography>
-        <span>{children}</span>
-    </>
-);
+/** Simple portraits, so that the mockups need no downloads. */
+const faces = ['#f0a30a', '#d80073', '#60a917', '#1ba1e2', '#fa6800'].map((shirt, i) => {
+    const skin = ['#f2c9a0', '#8d5a3b', '#e0ac7e', '#c68642', '#ffdbac'][i];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><path fill="#dfe7ea" d="M0 0h50v50H0z"/><path fill="${shirt}" d="M5 50c0-12 9-17 20-17s20 5 20 17z"/><circle cx="25" cy="21" r="11" fill="${skin}"/></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+});
 
 const tiles = {
     phone: (
@@ -83,12 +83,8 @@ const tiles = {
             interval={2200}
             onClick={open}
             faces={[
-                <Lines key="a" title="Marla Harvey">
-                    Website updates
-                </Lines>,
-                <Lines key="b" title="Ed Bradley">
-                    Lunch on Thursday?
-                </Lines>,
+                <TileText key="a" title="Marla Harvey" lines={['Website updates']} />,
+                <TileText key="b" title="Ed Bradley" lines={['Lunch on Thursday?']} />,
             ]}
         />
     ),
@@ -120,12 +116,8 @@ const tiles = {
             interval={3000}
             onClick={open}
             faces={[
-                <Lines key="a" title="Lunch with Marla">
-                    12:30, the usual place
-                </Lines>,
-                <Lines key="b" title="Dentist">
-                    15:00
-                </Lines>,
+                <TileText key="a" title="Lunch with Marla" lines={['12:30, the usual place']} />,
+                <TileText key="b" title="Dentist" lines={['15:00']} />,
             ]}
         />
     ),
@@ -161,11 +153,11 @@ function Start() {
                     <Tile key="lake" size="wide" title="Lake house" image={lake} onClick={open} />
                 </TileGroup>
                 <TileGroup title="Work" columns={4}>
-                    <Tile
+                    <MosaicTile
                         key="people"
                         title="People"
                         color="teal"
-                        icon={<PeopleIcon />}
+                        pictures={faces}
                         onClick={open}
                     />
                     <Tile
@@ -185,6 +177,43 @@ function Start() {
                         countLabel="8 unread"
                         onClick={open}
                     />
+                </TileGroup>
+            </TileGrid>
+        </div>
+    );
+}
+
+/** Only tiles that move. */
+function Live() {
+    return (
+        <div style={{ padding: 5 }}>
+            <TileGrid platform="desktop">
+                <TileGroup columns={6}>
+                    {tiles.mail}
+                    <MosaicTile
+                        key="people"
+                        title="People"
+                        color="teal"
+                        interval={900}
+                        pictures={faces}
+                        onClick={open}
+                    />
+                    <LiveTile
+                        key="steps"
+                        title="Steps"
+                        color="green"
+                        interval={2400}
+                        onClick={open}
+                        faces={[
+                            <TileFigure key="today" value="8 214" label="today" />,
+                            <TileChart
+                                key="week"
+                                label="Steps this week"
+                                values={[5, 9, 7, 11, 4, 6, 8]}
+                            />,
+                        ]}
+                    />
+                    {tiles.calendar}
                 </TileGroup>
             </TileGrid>
         </div>
@@ -389,7 +418,15 @@ function Albums() {
     );
 }
 
-const scenes: Record<string, () => ReactNode> = { Start, Mail, Settings, People, Form, Albums };
+const scenes: Record<string, () => ReactNode> = {
+    Start,
+    Live,
+    Mail,
+    Settings,
+    People,
+    Form,
+    Albums,
+};
 const query = new URLSearchParams(location.search);
 const Scene = scenes[query.get('scene') ?? 'Start']!;
 createRoot(document.getElementById('root')!).render(

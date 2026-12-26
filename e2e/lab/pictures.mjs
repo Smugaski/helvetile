@@ -96,9 +96,9 @@ async function themes() {
     await compose('themes', 1000, 490, row);
 }
 
-/** Films the Mail mockup: two headers, then the app bar. */
-async function motion() {
-    const page = await open('Mail', PHONE, '', { deviceScaleFactor: 1 });
+/** Films a mockup while something happens to it, and saves an animation. */
+async function film(name, scene, viewport, act) {
+    const page = await open(scene, viewport, '', { deviceScaleFactor: 1 });
     const frames = mkdtempSync(join(tmpdir(), 'helvetile-'));
     const client = await page.context().newCDPSession(page);
     const times = [];
@@ -108,6 +108,15 @@ async function motion() {
         void client.send('Page.screencastFrameAck', { sessionId });
     });
     await client.send('Page.startScreencast', { format: 'png' });
+    await act(page);
+    await client.send('Page.stopScreencast');
+    writeFileSync(join(frames, 'times.json'), JSON.stringify(times));
+    execFileSync('python3', [python, frames, `${out}${name}.gif`], { stdio: 'inherit' });
+    rmSync(frames, { recursive: true });
+}
+
+/** Two headers of the Mail mockup, then its app bar. */
+async function pivot(page) {
     const steps = [
         () => page.getByRole('tab', { name: 'unread' }).click(),
         () => page.getByRole('tab', { name: 'urgent' }).click(),
@@ -119,14 +128,13 @@ async function motion() {
         await step();
         await page.waitForTimeout(1300);
     }
-    await client.send('Page.stopScreencast');
-    writeFileSync(join(frames, 'times.json'), JSON.stringify(times));
-    execFileSync('python3', [python, frames, `${out}pivot.gif`], { stdio: 'inherit' });
-    rmSync(frames, { recursive: true });
 }
 
 try {
-    await Promise.all([hero(), forms(), themes(), motion()]);
+    await Promise.all([hero(), forms(), themes()]);
+    // One at a time, so that neither drops frames.
+    await film('pivot', 'Mail', PHONE, pivot);
+    await film('tiles', 'Live', { width: 480, height: 330 }, (page) => page.waitForTimeout(9000));
 } finally {
     await browser.close();
 }

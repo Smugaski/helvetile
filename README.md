@@ -59,6 +59,24 @@ Below 640 pixels everything takes its phone form. Force one with `platform`, on 
 <Tabs platform="desktop" … />
 ```
 
+## Live tiles
+
+![Tiles turning over to show new mail, people, steps and appointments](https://raw.githubusercontent.com/Smugaski/helvetile/main/.github/images/tiles.gif)
+
+Tiles turn between a few faces, and turn over by themselves when a number or text changes. They rest while someone points at them, and stay still for people who prefer less motion.
+
+```tsx
+<LiveTile
+    title="Mail"
+    size="wide"
+    href="/mail"
+    faces={[
+        <TileFigure value={unread} label="unread" />,
+        <TileText title="Marla Harvey" lines={['Website updates']} />,
+    ]}
+/>
+```
+
 ## Theming
 
 ![Four phone apps in violet, teal, orange and magenta, two dark and two light](https://raw.githubusercontent.com/Smugaski/helvetile/main/.github/images/themes.png)
