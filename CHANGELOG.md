@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- `LiveTile` turns over when the text of its face changes, and turns to another face that has news.
+- New `MosaicTile`: small pictures that turn over one at a time, like the People tile of Windows Phone.
+- New tile faces: `TileFigure`, `TileText` and `TileChart`.
+- The number on a `Tile` turns over when it changes.
+- Pictures on a `LiveTile` with the `cycle` effect drift slowly.
+- New `turnOver` animation.
+
 ## 0.1.2
 
 - The headers of a phone's `Tabs` scroll under a finger, so that the ones past the edge can be reached.
