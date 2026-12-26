@@ -1,10 +1,21 @@
 # Helvetile
 
+[![npm](https://img.shields.io/npm/v/helvetile?color=0050ef)](https://www.npmjs.com/package/helvetile)
+[![CI](https://github.com/Smugaski/helvetile/actions/workflows/ci.yml/badge.svg)](https://github.com/Smugaski/helvetile/actions/workflows/ci.yml)
+[![Licence](https://img.shields.io/npm/l/helvetile?label=licence&color=0050ef)](https://github.com/Smugaski/helvetile/blob/main/LICENSE)
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=Smugaski_helvetile&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Smugaski_helvetile)
+[![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=Smugaski_helvetile&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=Smugaski_helvetile)
+[![Reliability](https://sonarcloud.io/api/project_badges/measure?project=Smugaski_helvetile&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=Smugaski_helvetile)
+[![Security](https://sonarcloud.io/api/project_badges/measure?project=Smugaski_helvetile&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Smugaski_helvetile)
+
 React components in Microsoft's Metro design language.
 
-Every component has two forms: Windows 8.1 on desktop and Windows Phone on small screens. They switch by themselves. Tabs become a swiping Pivot, a dropdown becomes a full-screen list, and date fields become looping wheels.
+![A Start screen on desktop, with a mail app on a phone in front of it](https://raw.githubusercontent.com/Smugaski/helvetile/main/.github/images/hero.png)
+
+**[Documentation and live examples](https://smugaski.github.io/helvetile/)**
 
 - About 60 components, from buttons and live tiles to tables and semantic zoom
+- Two forms of each: Windows 8.1 on desktop and Windows Phone on small screens
 - Dark and light, with the 20 Windows Phone accents or any colour of your own
 - Made for the keyboard, screen readers, reduced motion and high contrast
 - React is the only dependency. Styles are plain CSS
@@ -33,15 +44,13 @@ export function App() {
 
 Your page also needs `<meta name="viewport" content="width=device-width, initial-scale=1" />`, or phones get the desktop form.
 
-## Theming
-
-```tsx
-const { mode, setMode, accent, setAccent } = useTheme();
-```
-
-`createTheme` changes colours, type, motion, the phone breakpoint and default props. The documentation has a theme builder that writes the code for you.
-
 ## Desktop and phone
+
+![One form on desktop and on a phone, and the phone's date wheels](https://raw.githubusercontent.com/Smugaski/helvetile/main/.github/images/desktop-and-phone.png)
+
+The same code gives both. Tabs become a Pivot you swipe, a dropdown becomes a full-screen list, and date fields become looping wheels.
+
+<img src="https://raw.githubusercontent.com/Smugaski/helvetile/main/.github/images/pivot.gif" width="270" alt="A phone mail app: the headers slide as you move between them, and the app bar rises to show more commands">
 
 Below 640 pixels everything takes its phone form. Force one with `platform`, on the provider or on a single component:
 
@@ -49,6 +58,16 @@ Below 640 pixels everything takes its phone form. Force one with `platform`, on 
 <ThemeProvider platform="phone">…</ThemeProvider>
 <Tabs platform="desktop" … />
 ```
+
+## Theming
+
+![Four phone apps in violet, teal, orange and magenta, two dark and two light](https://raw.githubusercontent.com/Smugaski/helvetile/main/.github/images/themes.png)
+
+```tsx
+const { mode, setMode, accent, setAccent } = useTheme();
+```
+
+`createTheme` changes colours, type, motion, the phone breakpoint and default props. The documentation has a theme builder that writes the code for you.
 
 ## Documentation
 

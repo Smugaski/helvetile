@@ -21,6 +21,8 @@ npm run e2e
 
 To use a browser you already have, set `CHROMIUM` to its path.
 
+The pictures in the README are mockups from `e2e/lab/pictures.tsx`. `e2e/lab/pictures.mjs` says how to draw them again.
+
 ## Layout
 
 - `packages/react/src` is the library, with one folder for each family of components
