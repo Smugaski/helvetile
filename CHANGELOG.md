@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- The headers of a phone's `Tabs` scroll under a finger, so that the ones past the edge can be reached.
+- Swiping between `Tabs` on a phone also works when the panels scroll by themselves.
+- Buttons no longer stay highlighted after a tap on touch screens.
+- Pinch zoom works over controls that can be swiped.
+
 ## 0.1.1
 
 - Quick taps and focused fields no longer zoom the page on phones.
