@@ -249,9 +249,17 @@ export const catalog: { title: string; entries: Entry[] }[] = [
             },
             {
                 name: 'LiveTile',
+                parts: ['TileFigure', 'TileText', 'TileChart'],
                 notes: [
+                    'When the text of a face changes, the tile turns to it. Changes are not announced, so use a toast for what cannot wait.',
                     'It rests while hovered or focused, and under reduced motion. Only the face on show is read out.',
                     'Hovering is not possible on touch screens, so offer a setting for `paused` on pages with many live tiles.',
+                ],
+            },
+            {
+                name: 'MosaicTile',
+                notes: [
+                    'The pictures are decoration and hidden from screen readers, so the title has to say what they are.',
                 ],
             },
             {

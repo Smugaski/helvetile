@@ -49,6 +49,8 @@ export {
     type StepperProps,
 } from './navigation/Wayfinding.js';
 export * from './tiles/Tile.js';
+export * from './tiles/LiveTile.js';
+export * from './tiles/TileFaces.js';
 export * from './collections/Lists.js';
 export * from './collections/Views.js';
 export * from './data/Table.js';

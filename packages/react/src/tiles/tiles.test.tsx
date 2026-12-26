@@ -1,8 +1,19 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRef, useState } from 'react';
+import { createRef, useState, type ReactElement } from 'react';
 import { vi } from 'vitest';
-import { LiveTile, MailIcon, Tile, TileGrid, TileGroup } from '../index.js';
+import {
+    LiveTile,
+    MailIcon,
+    MosaicTile,
+    Tile,
+    TileChart,
+    TileFigure,
+    TileGrid,
+    TileGroup,
+    TileText,
+    ThemeProvider,
+} from '../index.js';
 import { itBehavesLikeAComponent, renderHv, setViewport } from '../test/harness.js';
 
 const group = (
@@ -18,6 +29,10 @@ itBehavesLikeAComponent(
     <Tile title="Mail" icon={<MailIcon />} count={2} countLabel="2 new" href="#" />,
 );
 itBehavesLikeAComponent('LiveTile', <LiveTile title="News" href="#" faces={['One', 'Two']} />);
+itBehavesLikeAComponent('MosaicTile', <MosaicTile title="People" href="#" pictures={['a.png']} />);
+itBehavesLikeAComponent('TileFigure', <TileFigure value={3} label="unread" />);
+itBehavesLikeAComponent('TileText', <TileText title="Marla" lines={['Website updates']} />);
+itBehavesLikeAComponent('TileChart', <TileChart label="Last days" values={[1, 0, 4]} />);
 itBehavesLikeAComponent('TileGrid', group);
 
 it('a tile is a link, a button or plain content, and picks readable text', () => {
@@ -130,4 +145,85 @@ it('TileGroup keeps the refs and descriptions of its tiles', () => {
     );
     expect(ref.current).toBe(screen.getByRole('link'));
     expect(ref.current!.getAttribute('aria-describedby')).toMatch(/^mine .+-hint$/);
+});
+
+describe('news', () => {
+    const animate = vi.fn(() => ({ finished: Promise.resolve() }));
+    beforeEach(() => {
+        animate.mockClear();
+        Element.prototype.animate = animate as unknown as Element['animate'];
+    });
+    afterEach(() => {
+        delete (Element.prototype as Partial<Element>).animate;
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+    });
+    /** Draws something, and returns a way to draw it again in the same theme. */
+    const draw = (ui: ReactElement) => {
+        const view = renderHv(ui);
+        return (next: ReactElement) => view.rerender(<ThemeProvider>{next}</ThemeProvider>);
+    };
+    const showing = () => document.querySelector('.hv-tile-face[aria-hidden=false]')!.textContent;
+    const mail = (count: number, subject = 'Keys') => (
+        <LiveTile
+            title="Mail"
+            href="#"
+            faces={[
+                <TileFigure key="a" value={count} label="new" />,
+                <TileText key="b" title={subject} />,
+            ]}
+        />
+    );
+
+    it('a live tile turns over when the face on show changes, and only then', () => {
+        const rerender = draw(mail(1));
+        rerender(mail(1));
+        expect(animate).not.toHaveBeenCalled();
+        rerender(mail(2));
+        expect(animate).toHaveBeenCalledTimes(1);
+        expect(showing()).toBe('2 new');
+    });
+
+    it('a live tile turns to the face that changed, unless it rests', () => {
+        const rerender = draw(mail(1));
+        rerender(mail(1, 'Lunch'));
+        expect(showing()).toBe('Lunch');
+        fireEvent.pointerEnter(screen.getByRole('link'));
+        rerender(mail(2, 'Lunch'));
+        expect(showing()).toBe('Lunch');
+    });
+
+    it('nothing turns under reduced motion', () => {
+        setViewport({ reduced: true });
+        const rerender = draw(mail(1));
+        rerender(mail(1, 'Lunch'));
+        expect(showing()).toBe('1 new');
+        rerender(mail(2, 'Lunch'));
+        expect(animate).not.toHaveBeenCalled();
+    });
+
+    it("a plain tile's number turns over when it changes", () => {
+        const rerender = draw(<Tile title="Mail" count={1} />);
+        expect(animate).not.toHaveBeenCalled();
+        rerender(<Tile title="Mail" count={2} />);
+        expect(animate).toHaveBeenCalledTimes(1);
+    });
+
+    it('a mosaic turns one square at a time, and rests while hovered', () => {
+        vi.useFakeTimers();
+        renderHv(<MosaicTile title="People" href="#" pictures={['a', 'b', 'c']} interval={1000} />);
+        const squares = () =>
+            [...document.querySelectorAll<HTMLElement>('.hv-tile-mosaic > span')].map(
+                (square) => square.style.backgroundImage,
+            );
+        const before = squares();
+        expect(before).toHaveLength(9);
+        act(() => void vi.advanceTimersByTime(1500));
+        const after = squares();
+        expect(after.filter((picture, i) => picture !== before[i])).toHaveLength(1);
+        expect(animate).toHaveBeenCalledTimes(1);
+        fireEvent.pointerEnter(screen.getByRole('link'));
+        act(() => void vi.advanceTimersByTime(9000));
+        expect(squares()).toEqual(after);
+    });
 });

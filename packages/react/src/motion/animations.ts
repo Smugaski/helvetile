@@ -131,6 +131,14 @@ export const animations = {
         easing: 'cubic-bezier(0.3825,0.0025,0.8775,-0.1075)',
         fade: { duration: 250 },
     },
+    turnOver: {
+        frames: [
+            { transform: 'perspective(600px) rotateX(-90deg)' },
+            { transform: 'perspective(600px) rotateX(0deg)' },
+        ],
+        duration: 700,
+        easing: STANDARD,
+    },
 } satisfies Record<string, Spec>;
 
 /** Name of a built-in animation. */

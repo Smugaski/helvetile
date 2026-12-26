@@ -22,14 +22,14 @@ import { accents, resolveAccent, type AccentName } from '../theme/accents.js';
 import { pickForeground } from '../theme/color.js';
 import { claimMove } from '../internal/swipe.js';
 import { cx, on, useDomId, useMergedRef, type BaseProps, isRtl } from '../internal/util.js';
-import { prefersReducedMotion } from '../motion/animations.js';
+import { play } from '../motion/animations.js';
 import { chain, tiltHandlers } from '../motion/tilt-effect.js';
 import { useComponentProps, usePlatform } from '../theme/context.js';
 
 /** Tile sizes, in the names Windows 8.1 used. */
 export type TileSize = 'small' | 'medium' | 'wide' | 'large';
 
-/** Props shared by {@link Tile} and {@link LiveTile}. */
+/** Props shared by {@link Tile}, `LiveTile` and `MosaicTile`. */
 export interface TileProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | 'color'>, BaseProps {
     /** Small and medium are square, wide is two mediums across, and large is two by two. */
     size?: TileSize;
@@ -37,7 +37,7 @@ export interface TileProps extends Omit<HTMLAttributes<HTMLElement>, 'title' | '
     title?: string;
     /** Icon in the middle. */
     icon?: ReactNode;
-    /** Number beside the icon. */
+    /** Number beside the icon. It turns over when it changes. */
     count?: number;
     /** Text for the number, for screen readers, such as "2 missed calls". */
     countLabel?: string;
@@ -89,11 +89,18 @@ export const Tile = forwardRef<HTMLElement, TileProps>(function Tile(props, ref)
     let element = 'div';
     if (href && !disabled) element = 'a';
     else if (interactive) element = 'button';
+    const number = useRef<HTMLSpanElement>(null);
+    const shown = useRef(count);
+    useEffect(() => {
+        if (shown.current === count) return;
+        shown.current = count;
+        if (number.current) play(number.current, 'turnOver');
+    }, [count]);
     const content = children ?? (
         <span className="hv-tile-center">
             {icon}
             {!!count && (
-                <span className="hv-tile-count">
+                <span ref={number} className="hv-tile-count">
                     <span aria-hidden={countLabel ? true : undefined}>
                         {count > 99 ? '99+' : count}
                     </span>
@@ -129,99 +136,6 @@ export const Tile = forwardRef<HTMLElement, TileProps>(function Tile(props, ref)
         ),
     );
 });
-
-/** Whether the page is visible, so tiles rest in background tabs. */
-function usePageVisible(): boolean {
-    const [visible, setVisible] = useState(true);
-    useEffect(() => {
-        const update = () => setVisible(!document.hidden);
-        update();
-        document.addEventListener('visibilitychange', update);
-        return () => document.removeEventListener('visibilitychange', update);
-    }, []);
-    return visible;
-}
-
-/** Props for {@link LiveTile}. */
-export interface LiveTileProps extends Omit<
-    TileProps,
-    'children' | 'icon' | 'count' | 'countLabel'
-> {
-    /** The faces to turn through. */
-    faces: ReactNode[];
-    /** `flip` turns over, `peek` slides up, `cycle` fades between pictures. */
-    effect?: 'flip' | 'peek' | 'cycle';
-    /** Milliseconds each face stays up. */
-    interval?: number;
-    /** Holds the current face. */
-    paused?: boolean;
-}
-
-/**
- * A tile that turns through several faces. It rests while hovered, focused, in a background tab
- * and under reduced motion. Only the face on show is read out, and changes are not announced.
- */
-export const LiveTile = forwardRef<HTMLElement, LiveTileProps>(function LiveTile(props, ref) {
-    const {
-        faces,
-        effect = 'flip',
-        interval = 6000,
-        paused = false,
-        className,
-        ...rest
-    } = useComponentProps('LiveTile', props);
-    const [index, setIndex] = useState(0);
-    const [hovered, setHovered] = useState(false);
-    const [focused, setFocused] = useState(false);
-    const visible = usePageVisible();
-    // Tiles start at different moments, so a wall of them does not turn at once.
-    const wait = useRef(0);
-    const running = faces.length > 1 && !paused && !hovered && !focused && visible;
-    useEffect(() => {
-        if (!running || prefersReducedMotion()) return;
-        wait.current ||= Math.random() * interval * 0.5;
-        const timer = setTimeout(() => {
-            wait.current = 0.001;
-            setIndex((i) => (i + 1) % faces.length);
-        }, interval + wait.current);
-        return () => clearTimeout(timer);
-    }, [running, index, interval, faces.length]);
-    const current = index % faces.length;
-    const own = {
-        onPointerEnter: () => setHovered(true),
-        onPointerLeave: () => setHovered(false),
-        onFocus: () => setFocused(true),
-        onBlur: () => setFocused(false),
-    };
-    return (
-        <Tile
-            {...rest}
-            {...own}
-            {...chain(own, rest)}
-            ref={ref}
-            className={cx('hv-live-tile', className)}
-        >
-            <span className="hv-tile-faces" data-effect={effect}>
-                {faces.map((face, i) => (
-                    <span
-                        key={i}
-                        className="hv-tile-face"
-                        aria-hidden={i !== current}
-                        data-state={faceState(i, current, faces.length)}
-                    >
-                        {face}
-                    </span>
-                ))}
-            </span>
-        </Tile>
-    );
-});
-
-/** Whether a face is on show, just left, or waits for its turn. */
-function faceState(index: number, current: number, count: number) {
-    if (index === current) return 'current';
-    return index === (current - 1 + count) % count ? 'past' : 'next';
-}
 
 const GridContext = createContext<{ platform: 'desktop' | 'phone' }>({ platform: 'desktop' });
 
