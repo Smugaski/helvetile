@@ -12,6 +12,7 @@ import {
     ListView,
     LongListSelector,
     Menu,
+    MosaicTile,
     MenuItem,
     Radio,
     RadioGroup,
@@ -276,6 +277,13 @@ const scenes: Record<string, () => ReactElement> = {
                 <Button>hold</Button>
             </Tooltip>
         </div>
+    ),
+    Mosaic: () => (
+        <MosaicTile
+            title="People"
+            interval={200}
+            pictures={[0, 1, 2, 3].map((id) => `/avatar/${id}.svg`)}
+        />
     ),
     AppBar: () => (
         <AppBar

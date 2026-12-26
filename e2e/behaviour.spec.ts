@@ -49,6 +49,42 @@ test.describe('keyboard and mouse', () => {
         await expect(trigger).toBeFocused();
     });
 
+    test('a mosaic never shows a picture before it has loaded', async ({ page }) => {
+        const arrived = new Set<string>();
+        await page.route('**/avatar/*', async (route) => {
+            const id = /(\d)\.svg/.exec(route.request().url())![1]!;
+            if (id === '3') return route.fulfill({ status: 404 });
+            await new Promise((done) => setTimeout(done, 400 + Number(id) * 500));
+            arrived.add(id);
+            await route.fulfill({
+                contentType: 'image/svg+xml',
+                headers: { 'cache-control': 'no-store' },
+                body: '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="50"><path fill="red" d="M0 0h50v50H0z"/></svg>',
+            });
+        });
+        await open(page, 'Mosaic');
+        const shown = () =>
+            page
+                .locator('.hv-tile-mosaic span')
+                .evaluateAll((squares) =>
+                    squares.flatMap(
+                        (square) =>
+                            /(\d)\.svg/.exec((square as HTMLElement).style.backgroundImage)?.[1] ??
+                            [],
+                    ),
+                );
+        const seen = new Set<string>();
+        const end = Date.now() + 6000;
+        while (Date.now() < end) {
+            for (const id of await shown()) {
+                expect(arrived).toContain(id);
+                seen.add(id);
+            }
+            await page.waitForTimeout(20);
+        }
+        expect([...seen].sort()).toEqual(['0', '1', '2']);
+    });
+
     test('a context menu takes focus', async ({ page }) => {
         await open(page, 'ContextMenu');
         await page.getByText('area').click({ button: 'right' });

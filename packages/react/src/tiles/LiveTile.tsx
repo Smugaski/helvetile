@@ -1,6 +1,6 @@
 'use client';
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { cx, on, useIsoLayoutEffect } from '../internal/util.js';
+import { cx, on, useEvent, useIsoLayoutEffect } from '../internal/util.js';
 import { play, prefersReducedMotion } from '../motion/animations.js';
 import { chain } from '../motion/tilt-effect.js';
 import { useComponentProps } from '../theme/context.js';
@@ -147,7 +147,10 @@ export interface MosaicTileProps extends Omit<
     TileProps,
     'children' | 'icon' | 'count' | 'countLabel' | 'image'
 > {
-    /** Addresses of the pictures. They are decoration, so `title` has to say what they are. */
+    /**
+     * Addresses of the pictures. They are decoration, so `title` has to say what they are. Each
+     * shows up once it has loaded.
+     */
     pictures: string[];
     /** Milliseconds between two squares turning over. */
     interval?: number;
@@ -155,11 +158,35 @@ export interface MosaicTileProps extends Omit<
     paused?: boolean;
 }
 
+/** Loads pictures ahead of time. Gives the ones that are ready, so none is shown half loaded. */
+function useLoaded(pictures: string[]): string[] {
+    const [loaded, setLoaded] = useState<ReadonlySet<string>>(new Set());
+    // Holding on to the images keeps the browser from dropping them again.
+    const images = useRef(new Map<string, HTMLImageElement>());
+    useEffect(() => {
+        for (const src of pictures) {
+            if (images.current.has(src)) continue;
+            const image = new Image();
+            images.current.set(src, image);
+            image.src = src;
+            image.decode?.().then(
+                () => setLoaded((all) => new Set(all).add(src)),
+                () => {},
+            );
+        }
+    }, [pictures]);
+    return pictures.filter((src) => loaded.has(src));
+}
+
 /** The first picture of a square, or -1 for a plain one. Every third is plain, on a diagonal. */
 function firstPicture(cell: number, columns: number, count: number): number {
     const plain = (cell + Math.floor(cell / columns)) % 3 === 2;
     return plain || !count ? -1 : cell % count;
 }
+
+/** Fills a square with a picture. */
+const background = (src: string): CSSProperties =>
+    src ? { backgroundImage: `url(${JSON.stringify(src)})` } : {};
 
 /**
  * Small pictures that turn over one at a time, like the People tile of Windows Phone. It rests at
@@ -176,36 +203,38 @@ export const MosaicTile = forwardRef<HTMLElement, MosaicTileProps>(function Mosa
     } = useComponentProps('MosaicTile', props);
     const { resting, handlers } = useResting(paused);
     const box = useRef<HTMLSpanElement>(null);
-    /** Squares that have turned, with their picture or -1. */
-    const [turned, setTurned] = useState<Record<number, number>>({});
+    const ready = useLoaded(pictures);
+    /** Squares that have turned: what they show, and what was there before. Empty is plain. */
+    const [turned, setTurned] = useState<Record<number, { now: string; before: string }>>({});
     const last = useRef(-1);
     const [columns, rows] = MOSAIC[size];
-    const count = pictures.length;
+    const known = (src = '') => (ready.includes(src) ? src : '');
     const cells = Array.from({ length: columns * rows }, (_, cell) => {
-        const picture = turned[cell] ?? firstPicture(cell, columns, count);
-        return picture < count ? picture : -1;
+        const first = known(pictures[firstPicture(cell, columns, pictures.length)]);
+        const turn = turned[cell];
+        return turn
+            ? { now: known(turn.now), before: known(turn.before) }
+            : { now: first, before: first };
     });
-    const shown = cells.join();
+    const turnOne = useEvent(() => {
+        const cell = Math.floor(Math.random() * cells.length);
+        const { now } = cells[cell]!;
+        const any = (from: string[]) => from[Math.floor(Math.random() * from.length)];
+        // Pictures that are not up yet go first. A square turns plain when all are.
+        const waiting = ready.filter((src) => !cells.some((shown) => shown.now === src));
+        const next = any(waiting) ?? (now ? '' : any(ready)!);
+        last.current = cell;
+        setTurned((all) => ({ ...all, [cell]: { now: next, before: now } }));
+    });
+    const running = !resting && ready.length > 0;
     useEffect(() => {
-        if (resting || !count || prefersReducedMotion()) return;
-        const timer = setTimeout(
-            () => {
-                const now = shown.split(',').map(Number);
-                const cell = Math.floor(Math.random() * now.length);
-                // Pictures that are not up yet go first. A square turns plain when all are.
-                const waiting = pictures.map((_, i) => i).filter((i) => !now.includes(i));
-                const next = waiting[Math.floor(Math.random() * waiting.length)];
-                const other = now[cell] === -1 ? Math.floor(Math.random() * count) : -1;
-                last.current = cell;
-                setTurned((all) => ({ ...all, [cell]: next ?? other }));
-            },
-            interval * (0.5 + Math.random()),
-        );
+        if (!running || prefersReducedMotion()) return;
+        const timer = setTimeout(turnOne, interval * (0.5 + Math.random()));
         return () => clearTimeout(timer);
-    }, [resting, count, pictures, interval, shown]);
+    }, [running, interval, turned, turnOne]);
     useEffect(() => {
-        const cell = box.current?.children[last.current];
-        if (cell) play(cell, 'turnOver');
+        const square = box.current?.children[last.current]?.firstElementChild;
+        if (square) play(square, 'turnOver');
     }, [turned]);
     return (
         <Tile
@@ -222,19 +251,18 @@ export const MosaicTile = forwardRef<HTMLElement, MosaicTileProps>(function Mosa
                 aria-hidden="true"
                 style={{ '--hv-mosaic': columns } as CSSProperties}
             >
-                {cells.map((picture, cell) => (
+                {cells.map(({ now, before }, cell) => (
                     <span
                         key={cell}
                         style={
                             {
                                 '--hv-shade': `${(cell * 7) % 24}%`,
-                                backgroundImage:
-                                    picture < 0
-                                        ? undefined
-                                        : `url(${JSON.stringify(pictures[picture])})`,
+                                ...background(before),
                             } as CSSProperties
                         }
-                    />
+                    >
+                        <span className="hv-tile-square" style={background(now)} />
+                    </span>
                 ))}
             </span>
         </Tile>

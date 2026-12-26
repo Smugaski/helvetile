@@ -204,8 +204,18 @@
         grid-template-columns: repeat(var(--hv-mosaic), 1fr);
         grid-auto-rows: 1fr;
     }
-    .hv-tile-mosaic > span {
-        background: color-mix(in srgb, currentColor var(--hv-shade), transparent) center / cover;
+    .hv-tile-mosaic > span,
+    .hv-tile-square {
+        display: block;
+        background: center / cover;
+        background-color: color-mix(
+            in srgb,
+            var(--hv-tile-foreground, var(--hv-accent-foreground)) var(--hv-shade),
+            var(--hv-tile, var(--hv-accent))
+        );
+    }
+    .hv-tile-square {
+        block-size: 100%;
     }
 
     .hv-tile-mosaic ~ .hv-tile-title,

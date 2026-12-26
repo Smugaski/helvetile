@@ -209,21 +209,54 @@ describe('news', () => {
         expect(animate).toHaveBeenCalledTimes(1);
     });
 
-    it('a mosaic turns one square at a time, and rests while hovered', () => {
-        vi.useFakeTimers();
-        renderHv(<MosaicTile title="People" href="#" pictures={['a', 'b', 'c']} interval={1000} />);
+    describe('a mosaic', () => {
+        const pictures = ['a', 'b', 'c'];
+        /** Pictures that the pretend network delivers. */
+        let arriving: string[];
+        beforeEach(() => {
+            vi.useFakeTimers();
+            arriving = [...pictures];
+            HTMLImageElement.prototype.decode = function () {
+                const name = this.getAttribute('src')!;
+                return arriving.includes(name) ? Promise.resolve() : Promise.reject(new Error());
+            };
+        });
+        afterEach(() => {
+            delete (HTMLImageElement.prototype as Partial<HTMLImageElement>).decode;
+        });
         const squares = () =>
-            [...document.querySelectorAll<HTMLElement>('.hv-tile-mosaic > span')].map(
+            [...document.querySelectorAll<HTMLElement>('.hv-tile-square')].map(
                 (square) => square.style.backgroundImage,
             );
-        const before = squares();
-        expect(before).toHaveLength(9);
-        act(() => void vi.advanceTimersByTime(1500));
-        const after = squares();
-        expect(after.filter((picture, i) => picture !== before[i])).toHaveLength(1);
-        expect(animate).toHaveBeenCalledTimes(1);
-        fireEvent.pointerEnter(screen.getByRole('link'));
-        act(() => void vi.advanceTimersByTime(9000));
-        expect(squares()).toEqual(after);
+        const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+        const mosaic = <MosaicTile title="People" href="#" pictures={pictures} interval={1000} />;
+
+        it('turns one square at a time, over its old picture, and rests while hovered', async () => {
+            vi.spyOn(Math, 'random').mockReturnValue(0);
+            renderHv(mosaic);
+            await wait(0);
+            const before = squares();
+            expect(before).toHaveLength(9);
+            expect(before[0]).toContain('a');
+            await wait(501);
+            const after = squares();
+            expect(after.filter((picture, i) => picture !== before[i])).toHaveLength(1);
+            expect(animate).toHaveBeenCalledTimes(1);
+            const below = document.querySelector<HTMLElement>('.hv-tile-mosaic > span')!;
+            expect(below.style.backgroundImage).toBe(before[0]);
+            fireEvent.pointerEnter(screen.getByRole('link'));
+            await wait(9000);
+            expect(squares()).toEqual(after);
+        });
+
+        it('only shows pictures that have loaded', async () => {
+            arriving = ['b'];
+            renderHv(mosaic);
+            expect(squares().join('')).toBe('');
+            for (let turn = 0; turn < 30; turn++) await wait(1500);
+            expect(animate).toHaveBeenCalled();
+            expect(squares().join('')).toContain('b');
+            expect(squares().join('')).not.toMatch(/[ac]["')]/);
+        });
     });
 });
